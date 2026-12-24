@@ -3,13 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<meta name="theme-color" content="#0a246a">
+<meta name="theme-color" content="#2b5cd9">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="pp5-version" content="1.0.0">
+<meta name="apple-mobile-web-app-title" content="PP5引物">
+<!-- manifest link omitted in single-file build -->
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="pp5-version" content="1.1.0">
 <meta name="pp5-build" content="2026-12-24">
 <meta name="pp5-channel" content="stable">
-<meta name="pp5-notes" content="现代化界面与手机 / 平板 / 桌面三档自适应布局 | 结果页支持逐碱基移动引物窗口（−1 bp / +1 bp）与逐条浏览 | 新增 NCBI Primer-BLAST 一键验证（默认 80–200 bp · Palaemon carinicauda） | 默认搜索条件 80–220 bp · 18–22 bp · GC 40–70% | 窗口最小化 / 最大化 / 关闭与任务栏可用 | 新增软件更新：检查更新、应用内一键升级、从文件更新">
+<meta name="pp5-notes" content="新增「安装到手机」：PWA 一键安装 / 添加到主屏幕，桌面图标、全屏独立运行、离线可用，并可下载单文件离线版 | 现代化界面与手机 / 平板 / 桌面三档自适应布局 | 结果页支持逐碱基移动引物窗口（−1 bp / +1 bp）与逐条浏览 | 新增 NCBI Primer-BLAST 一键验证（默认 80–200 bp · Palaemon carinicauda） | 默认搜索条件 80–220 bp · 18–22 bp · GC 40–70% | 窗口最小化 / 最大化 / 关闭与任务栏可用 | 新增软件更新：检查更新、应用内一键升级、从文件更新">
 <title>Primer Premier 5 · Mobile</title>
 <script>
 /* Boot-time in-app update: when a newer build has been staged in this browser
@@ -600,7 +605,7 @@ body.win-max{overflow:hidden}
   /* ---- About: 2-column cards, disclaimer spans both ---- */
   #page-about.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
   #page-about>*{margin-bottom:0}
-  #page-about>div:nth-last-child(2),#page-about>.footnote{grid-column:1 / -1}
+  #page-about>div:nth-last-child(2),#page-about>#cardInstall,#page-about>.footnote{grid-column:1 / -1}
 
   /* ---- results toolbar / walk bar / tables ---- */
   .navrow{padding:10px 12px 6px}
@@ -665,6 +670,20 @@ html.upd-boot body{visibility:hidden}
 .upd-staged .btn{flex:none}
 .upd-notes-cur{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
 .upd-notes-cur b{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px;font-weight:600}
+/* ---- install to phone / APP ---- */
+.inst-head{display:flex;align-items:center;gap:10px}
+.inst-ico{width:44px;height:44px;flex:none;border-radius:12px;background:linear-gradient(135deg,#2b5cd9,#173a8f);color:#fff;display:grid;place-items:center;box-shadow:0 4px 12px rgba(43,92,217,.28)}
+.inst-txt{min-width:0;flex:1}
+.inst-txt b{display:block;font-size:13px;line-height:1.5;color:var(--ink)}
+.inst-txt .tag{margin-left:4px}
+.inst-st{font-size:12px;color:var(--accent);font-weight:600;margin-top:1px}
+.inst-btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.inst-more{border:0;background:none;color:var(--accent);font-size:11.5px;padding:2px 0;margin-left:auto;text-decoration:underline;cursor:pointer}
+.inst-ok{background:#eaf7ee;border:1px solid #bfe3c9;color:#1c6b36;border-radius:8px;padding:7px 9px;font-size:12px;margin-bottom:8px}
+.inst-steps{margin:4px 0 8px;padding-left:20px;font-size:12.5px;line-height:1.75}
+.inst-steps li{margin-bottom:3px}
+@media (max-width:420px){.inst-btns .btn{flex:1 1 auto}}
+
 </style>
 </head>
 <body>
@@ -676,13 +695,15 @@ html.upd-boot body{visibility:hidden}
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9a4 4 0 010 6M19.5 6.5a7.5 7.5 0 010 11"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></symbol>
+  <symbol id="i-install" viewBox="0 0 24 24"><path d="M11 3h2v9h3.2L12 18l-4.2-6H11V3zM4 19h16v2H4z"/></symbol>
 </svg>
 
 <div class="app">
   <div class="topbar">
     <header class="appbar">
       <div class="logo">PP5</div>
-      <div class="apptitle"><b>Primer Premier 5 - Mobile</b><span>Mobile Edition · <i id="appVer" style="font-style:normal">v1.0.0</i></span></div>
+      <div class="apptitle"><b>Primer Premier 5 - Mobile</b><span>Mobile Edition · <i id="appVer" style="font-style:normal">v1.1.0</i></span></div>
+      <button class="barbtn" id="btnInstall" title="安装到手机 / 下载 APP" aria-label="安装到手机"><svg class="icon" style="width:15px;height:15px"><use href="#i-install"/></svg></button>
       <button class="barbtn" id="btnGoAbout" title="关于 / 帮助">?</button>
     </header>
     <nav class="menubar" id="menubar">
@@ -1064,7 +1085,8 @@ html.upd-boot body{visibility:hidden}
 
     <!-- ============================================================ About -->
     <section class="page" id="page-about">
-      <div class="card" id="cardUpdate"><h3>软件更新<span class="tag" id="updTag">v1.0.0</span></h3><div class="body" id="updBody"></div></div>
+      <div class="card" id="cardInstall"><h3>安装到手机<span class="tag" id="instTag">APP</span></h3><div class="body" id="instBody"></div></div>
+      <div class="card" id="cardUpdate"><h3>软件更新<span class="tag" id="updTag">v1.1.0</span></h3><div class="body" id="updBody"></div></div>
       <div class="card"><h3>关于本应用</h3><div class="body">
         <p style="margin:0 0 6px">本项目基于解包得到的 <b>Primer Premier 5.00</b>（Premier Biosoft，2000 年代初的 Windows 桌面引物设计软件）复刻为移动端 Web 应用。菜单结构、窗口、功能模块、默认参数与热力学公式均取自包内 <code>Primer5.hlp</code> 与 <code>data/*.tbl</code>；界面保留 PP5 的窗口 / 菜单 / 属性页骨架，现代化重绘并自适应手机、平板与桌面；支持应用内检查更新与一键升级。</p>
         <dl class="kv">
@@ -1121,7 +1143,7 @@ Organism  = Palaemon carinicauda (taxid:392227)（默认）</div>
       <div class="card"><h3>免责声明</h3><div class="body">
         <div class="notice">本应用仅用于学习、交流与原理演示，为对原软件设计思想的移动端再实现，与 Premier Biosoft 无任何关联。原压缩包内资源著作权归著作方所有；如需正式使用请购买正版。引物设计结果仅供科研参考，实验前请自行复核。</div>
       </div></div>
-      <div class="footnote">Primer Premier 5 · Mobile Edition <span id="footVer">v1.0.0</span><br>纯前端离线运行 · 数据保存在本机浏览器</div>
+      <div class="footnote">Primer Premier 5 · Mobile Edition <span id="footVer">v1.1.0</span><br>纯前端离线运行 · 数据保存在本机浏览器</div>
     </section>
   </main>
 
@@ -2988,6 +3010,8 @@ window.PP5_DATA = {"demo":{"name":"DemoTNF.aln · 最长连续片段 1600 bp","s
       { l: '重新打开全部窗口  Restore All Windows', a: 'win-restore-all' }
     ] },
     help: { title: '帮助 Help', items: [
+      { l: '安装到手机 / 下载 APP', a: 'install-app' },
+      null,
       { l: '检查更新  Check for Updates', a: 'check-update' },
       { l: '关于本应用', a: 'goto-about' },
       { l: '附录 A · 公式与算法', a: 'goto-formula' },
@@ -3079,6 +3103,7 @@ window.PP5_DATA = {"demo":{"name":"DemoTNF.aln · 最长连续片段 1600 bp","s
     if (a === 'ncbi-check') { ncbiCheck(); return; }
     if (a === 'ncbi-prefs') { PP5.Tools.openNcbiPrefs(); return; }
     if (a === 'goto-about') { switchPage('about'); return; }
+    if (a === 'install-app') { if (PP5.Tools.INSTALL) PP5.Tools.INSTALL.sheet(); return; }
     if (a === 'check-update') { switchPage('about'); PP5.Tools.checkUpdate(); return; }
     if (a === 'goto-formula') { switchPage('about'); var el = $('#sec-formula'); if (el) el.scrollIntoView(); return; }
     if (a === 'goto-codes') { openPanel('codes'); return; }
@@ -3230,6 +3255,7 @@ window.PP5_DATA = {"demo":{"name":"DemoTNF.aln · 最长连续片段 1600 bp","s
       if (b.dataset.p === 'tool') PP5.Tools.onShow();
     });
     $('#btnGoAbout').addEventListener('click', function () { switchPage('about'); });
+    if ($('#btnInstall')) $('#btnInstall').addEventListener('click', function () { if (PP5.Tools.INSTALL) PP5.Tools.INSTALL.sheet(); });
 
     /* generic segments / switches / inputs */
     $$('.seg').forEach(function (seg) {
@@ -4919,13 +4945,141 @@ window.PP5_DATA = {"demo":{"name":"DemoTNF.aln · 最长连续片段 1600 bp","s
   P.Tools.UPDATE = { meta: APP_META, cfg: updCfg, saveCfg: saveUpdCfg, cmpVer: cmpVer, stage: stageInfo, render: renderUpdateCard, applyStaged: applyStagedUpdate, openSettings: openUpdateSettings, uploadFromFile: uploadFromFile, inspectFile: inspectFile };
   P.Tools.parseMeta = metaFromHtml;
 
+  /* ================= Install to phone (PWA) / 离线版下载 ================= */
+  var INST = (function () {
+    var promptEvt = null;
+    function standalone() {
+      if (window.navigator && window.navigator.standalone === true) return true;
+      return !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    }
+    function ua() { return (window.navigator && navigator.userAgent) || ''; }
+    function isIOS() { return /iPad|iPhone|iPod/.test(ua()) || (/Macintosh/.test(ua()) && navigator.maxTouchPoints > 1); }
+    function isAndroid() { return /Android/i.test(ua()); }
+    function isWeChat() { return /MicroMessenger/i.test(ua()); }
+    function isFile() { return location.protocol === 'file:'; }
+    function isSingle() { return /PrimerPremier5-Mobile\.html$/i.test(location.pathname || ''); }
+    function canInstallEnv() { return location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'; }
+
+    function downloadSingle() {
+      if (isSingle()) { toast('当前已是离线单文件版，保存到手机即可离线打开'); return; }
+      var a = document.createElement('a');
+      a.href = 'PrimerPremier5-Mobile.html';
+      a.download = 'PrimerPremier5-Mobile.html';
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+      toast('开始下载离线版 HTML，保存后用浏览器即可离线打开');
+    }
+
+    function doPrompt() {
+      if (!promptEvt) { openGuide(); return; }
+      var e = promptEvt; promptEvt = null;
+      try { e.prompt(); } catch (err) { openGuide(); return; }
+      if (e.userChoice && e.userChoice.then) {
+        e.userChoice.then(function (ch) {
+          toast(ch && ch.outcome === 'accepted' ? '正在安装到手机，请稍候…' : '已取消安装，可稍后再装');
+          renderCard();
+        });
+      }
+      renderCard();
+    }
+
+    function guideSteps() {
+      if (isWeChat()) return [
+        '点右上角 <b>···</b>，选择「<b>在浏览器中打开</b>」（微信内置浏览器不能直接安装 APP）',
+        '在手机浏览器里打开后，再点本页「安装到手机」，按下面 Android / iPhone 的步骤操作'
+      ];
+      if (isFile()) return [
+        '当前是本地文件打开（file://），浏览器出于安全不允许安装。',
+        '请改用在线版 <b>https://bigsea-cpu.github.io/pp5-mobile/</b> 打开后再安装；或者直接点下方「下载离线版 HTML」保存到手机用浏览器打开。'
+      ];
+      if (isIOS()) return [
+        '用 <b>Safari</b> 打开本页（微信或其他浏览器里可能没有该选项）',
+        '点浏览器底部中间的 <b>分享</b> 按钮（方框 + 向上箭头）',
+        '在菜单里向下滑，点「<b>添加到主屏幕</b>」',
+        '右上角点「<b>添加</b>」，桌面就会出现 PP5 图标，点开就是全屏 APP，断网也能用'
+      ];
+      if (isAndroid()) return [
+        '用 <b>Chrome / Edge</b> 打开本页',
+        '如果弹出「安装应用 / 添加到主屏幕」提示，直接点安装',
+        '没弹出时：点右上角 <b>⋮</b> 菜单 →「<b>安装应用</b>」或「<b>添加到主屏幕</b>」→ 确认',
+        '桌面会出现 PP5 图标，点开是独立窗口 APP（无地址栏），离线也能用'
+      ];
+      return [
+        '电脑 Chrome / Edge：点地址栏右侧的「安装」图标，或右上角 <b>⋮</b> →「<b>安装 PP5 Mobile</b>」',
+        'Android 手机：Chrome 右上角 <b>⋮</b> →「安装应用」或「添加到主屏幕」',
+        'iPhone / iPad：Safari 底部「分享」→「添加到主屏幕」'
+      ];
+    }
+
+    function openGuide() {
+      var h = '<div class="inst-guide">';
+      if (standalone()) h += '<div class="inst-ok">✅ 已安装：当前正以 APP 模式运行（独立窗口、无地址栏，可离线使用）。</div>';
+      h += '<div class="sec-h">安装步骤</div><ol class="inst-steps">';
+      guideSteps().forEach(function (s) { h += '<li>' + s + '</li>'; });
+      h += '</ol><div class="hint">安装后桌面有 PP5 图标，全屏运行、不占空间，第一次打开后断网也能用。也可以点「下载离线版 HTML」（约 345 KB）存到手机，用浏览器直接打开。</div></div>';
+      var btns = [{ label: '关闭' }, { label: '下载离线版 HTML', fn: downloadSingle }];
+      if (promptEvt) btns.push({ label: '立即安装', primary: true, fn: function () { setTimeout(doPrompt, 80); } });
+      P.openDlg('安装到手机 / 下载 APP', h, btns);
+    }
+
+    function renderCard() {
+      var box = document.getElementById('instBody'); if (!box) return;
+      var pill, st, sub;
+      if (standalone()) { pill = '已安装'; st = '已安装 · 正以 APP 模式运行'; sub = '从桌面图标启动，独立窗口、无地址栏，离线也能用。'; }
+      else if (promptEvt) { pill = '可安装'; st = '可一键安装到本机'; sub = '点「立即安装」，确认后桌面就会出现 PP5 图标。'; }
+      else if (isWeChat()) { pill = '需浏览器打开'; st = '微信内不能直接安装'; sub = '点右上角 ··· → 在浏览器中打开，再安装到桌面。'; }
+      else if (isIOS()) { pill = 'iOS'; st = '添加到 iPhone / iPad 主屏幕'; sub = 'Safari 底部「分享」→「添加到主屏幕」，即可像 APP 一样全屏使用。'; }
+      else if (isAndroid()) { pill = 'Android'; st = '安装到 Android 手机'; sub = '浏览器右上角 ⋮ →「安装应用」或「添加到主屏幕」。'; }
+      else if (isFile()) { pill = '离线文件'; st = '本地文件打开，无法安装'; sub = '请用在线版安装到桌面，或下载离线版 HTML 保存到手机。'; }
+      else { pill = 'PWA'; st = '安装到手机 / 电脑桌面'; sub = 'Chrome / Edge 地址栏右侧点「安装」，或菜单里选「安装应用」。'; }
+      var tag = document.getElementById('instTag'); if (tag) tag.textContent = pill;
+      var h = '<div class="inst-head"><div class="inst-ico"><svg class="icon" style="width:26px;height:26px"><use href="#i-install"/></svg></div>' +
+        '<div class="inst-txt"><b>把 PP5 装到手机，像 APP 一样用</b>' +
+        '<div class="inst-st">' + esc(st) + '</div><div class="hint">' + esc(sub) + '</div></div></div>';
+      h += '<div class="inst-btns">';
+      if (!standalone()) {
+        if (promptEvt) h += '<button class="btn sm primary" id="instGo" type="button">立即安装到手机</button>';
+        else h += '<button class="btn sm primary" id="instGo" type="button">' + (isIOS() ? '查看安装步骤' : (isWeChat() || isFile() ? '怎么安装？' : '安装到手机')) + '</button>';
+      }
+      h += '<button class="btn sm" id="instDl" type="button">下载离线版 HTML</button>';
+      if (!standalone() && promptEvt) h += '<button class="inst-more" id="instGuide" type="button">查看步骤</button>';
+      h += '</div>';
+      box.innerHTML = h;
+    }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      promptEvt = e || true;
+      renderCard();
+    });
+    window.addEventListener('appinstalled', function () {
+      promptEvt = null; renderCard(); toast('PP5 已安装到桌面，可从桌面图标启动');
+    });
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(display-mode: standalone)');
+      if (mq.addEventListener) mq.addEventListener('change', renderCard);
+    }
+    if ('serviceWorker' in navigator && canInstallEnv()) {
+      window.addEventListener('load', function () {
+        try { navigator.serviceWorker.register('sw.js').catch(function () { }); } catch (e) { /* ignore */ }
+      });
+    }
+    return { render: renderCard, sheet: openGuide, prompt: doPrompt, download: downloadSingle, standalone: standalone, canPrompt: function () { return !!promptEvt; } };
+  })();
+  P.Tools.INSTALL = INST;
+
   /* ================= events ================= */
   function bind() {
     loadSets(); enzSetInfo(); renderCodes();
     /* software update wiring */
     document.addEventListener('click', function (ev) {
-      var t = ev.target && ev.target.closest ? ev.target.closest('#btnUpdCheck,#btnUpdFile,#btnUpdSet,#btnUpdRemove,#btnUpdApply,#updGenBtn') : null;
+      var t = ev.target && ev.target.closest ? ev.target.closest('#btnUpdCheck,#btnUpdFile,#btnUpdSet,#btnUpdRemove,#btnUpdApply,#updGenBtn,#instGo,#instDl,#instGuide') : null;
       if (!t) return;
+      if (t.id === 'instGo') { INST.canPrompt() ? INST.prompt() : INST.sheet(); return; }
+      if (t.id === 'instDl') { INST.download(); return; }
+      if (t.id === 'instGuide') { INST.sheet(); return; }
       if (t.id === 'btnUpdCheck') P.Tools.checkUpdate();
       else if (t.id === 'btnUpdFile') uploadFromFile();
       else if (t.id === 'btnUpdSet') openUpdateSettings();
@@ -4935,6 +5089,7 @@ window.PP5_DATA = {"demo":{"name":"DemoTNF.aln · 最长连续片段 1600 bp","s
     });
     var uf = $('#updFile'); if (uf) uf.addEventListener('change', onFilePicked);
     renderUpdateCard();
+    INST.render();
     setTimeout(P.Tools.autoUpdateCheck, 1500);
     $('#btnEnzSet').addEventListener('click', openEnzSetDialog);
     $('#btnEnzFilter').addEventListener('click', openEnzFilterDialog);

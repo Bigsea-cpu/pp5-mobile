@@ -3,13 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<meta name="theme-color" content="#0a246a">
+<meta name="theme-color" content="#2b5cd9">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="pp5-version" content="1.0.0">
+<meta name="apple-mobile-web-app-title" content="PP5引物">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="pp5-version" content="1.1.0">
 <meta name="pp5-build" content="2026-12-24">
 <meta name="pp5-channel" content="stable">
-<meta name="pp5-notes" content="现代化界面与手机 / 平板 / 桌面三档自适应布局 | 结果页支持逐碱基移动引物窗口（−1 bp / +1 bp）与逐条浏览 | 新增 NCBI Primer-BLAST 一键验证（默认 80–200 bp · Palaemon carinicauda） | 默认搜索条件 80–220 bp · 18–22 bp · GC 40–70% | 窗口最小化 / 最大化 / 关闭与任务栏可用 | 新增软件更新：检查更新、应用内一键升级、从文件更新">
+<meta name="pp5-notes" content="新增「安装到手机」：PWA 一键安装 / 添加到主屏幕，桌面图标、全屏独立运行、离线可用，并可下载单文件离线版 | 现代化界面与手机 / 平板 / 桌面三档自适应布局 | 结果页支持逐碱基移动引物窗口（−1 bp / +1 bp）与逐条浏览 | 新增 NCBI Primer-BLAST 一键验证（默认 80–200 bp · Palaemon carinicauda） | 默认搜索条件 80–220 bp · 18–22 bp · GC 40–70% | 窗口最小化 / 最大化 / 关闭与任务栏可用 | 新增软件更新：检查更新、应用内一键升级、从文件更新">
 <title>Primer Premier 5 · Mobile</title>
 <script>
 /* Boot-time in-app update: when a newer build has been staged in this browser
@@ -600,7 +605,7 @@ body.win-max{overflow:hidden}
   /* ---- About: 2-column cards, disclaimer spans both ---- */
   #page-about.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
   #page-about>*{margin-bottom:0}
-  #page-about>div:nth-last-child(2),#page-about>.footnote{grid-column:1 / -1}
+  #page-about>div:nth-last-child(2),#page-about>#cardInstall,#page-about>.footnote{grid-column:1 / -1}
 
   /* ---- results toolbar / walk bar / tables ---- */
   .navrow{padding:10px 12px 6px}
@@ -665,6 +670,20 @@ html.upd-boot body{visibility:hidden}
 .upd-staged .btn{flex:none}
 .upd-notes-cur{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
 .upd-notes-cur b{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px;font-weight:600}
+/* ---- install to phone / APP ---- */
+.inst-head{display:flex;align-items:center;gap:10px}
+.inst-ico{width:44px;height:44px;flex:none;border-radius:12px;background:linear-gradient(135deg,#2b5cd9,#173a8f);color:#fff;display:grid;place-items:center;box-shadow:0 4px 12px rgba(43,92,217,.28)}
+.inst-txt{min-width:0;flex:1}
+.inst-txt b{display:block;font-size:13px;line-height:1.5;color:var(--ink)}
+.inst-txt .tag{margin-left:4px}
+.inst-st{font-size:12px;color:var(--accent);font-weight:600;margin-top:1px}
+.inst-btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.inst-more{border:0;background:none;color:var(--accent);font-size:11.5px;padding:2px 0;margin-left:auto;text-decoration:underline;cursor:pointer}
+.inst-ok{background:#eaf7ee;border:1px solid #bfe3c9;color:#1c6b36;border-radius:8px;padding:7px 9px;font-size:12px;margin-bottom:8px}
+.inst-steps{margin:4px 0 8px;padding-left:20px;font-size:12.5px;line-height:1.75}
+.inst-steps li{margin-bottom:3px}
+@media (max-width:420px){.inst-btns .btn{flex:1 1 auto}}
+
 </style>
 </head>
 <body>
@@ -676,13 +695,15 @@ html.upd-boot body{visibility:hidden}
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9a4 4 0 010 6M19.5 6.5a7.5 7.5 0 010 11"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></symbol>
+  <symbol id="i-install" viewBox="0 0 24 24"><path d="M11 3h2v9h3.2L12 18l-4.2-6H11V3zM4 19h16v2H4z"/></symbol>
 </svg>
 
 <div class="app">
   <div class="topbar">
     <header class="appbar">
       <div class="logo">PP5</div>
-      <div class="apptitle"><b>Primer Premier 5 - Mobile</b><span>Mobile Edition · <i id="appVer" style="font-style:normal">v1.0.0</i></span></div>
+      <div class="apptitle"><b>Primer Premier 5 - Mobile</b><span>Mobile Edition · <i id="appVer" style="font-style:normal">v1.1.0</i></span></div>
+      <button class="barbtn" id="btnInstall" title="安装到手机 / 下载 APP" aria-label="安装到手机"><svg class="icon" style="width:15px;height:15px"><use href="#i-install"/></svg></button>
       <button class="barbtn" id="btnGoAbout" title="关于 / 帮助">?</button>
     </header>
     <nav class="menubar" id="menubar">
@@ -1064,7 +1085,8 @@ html.upd-boot body{visibility:hidden}
 
     <!-- ============================================================ About -->
     <section class="page" id="page-about">
-      <div class="card" id="cardUpdate"><h3>软件更新<span class="tag" id="updTag">v1.0.0</span></h3><div class="body" id="updBody"></div></div>
+      <div class="card" id="cardInstall"><h3>安装到手机<span class="tag" id="instTag">APP</span></h3><div class="body" id="instBody"></div></div>
+      <div class="card" id="cardUpdate"><h3>软件更新<span class="tag" id="updTag">v1.1.0</span></h3><div class="body" id="updBody"></div></div>
       <div class="card"><h3>关于本应用</h3><div class="body">
         <p style="margin:0 0 6px">本项目基于解包得到的 <b>Primer Premier 5.00</b>（Premier Biosoft，2000 年代初的 Windows 桌面引物设计软件）复刻为移动端 Web 应用。菜单结构、窗口、功能模块、默认参数与热力学公式均取自包内 <code>Primer5.hlp</code> 与 <code>data/*.tbl</code>；界面保留 PP5 的窗口 / 菜单 / 属性页骨架，现代化重绘并自适应手机、平板与桌面；支持应用内检查更新与一键升级。</p>
         <dl class="kv">
@@ -1121,7 +1143,7 @@ Organism  = Palaemon carinicauda (taxid:392227)（默认）</div>
       <div class="card"><h3>免责声明</h3><div class="body">
         <div class="notice">本应用仅用于学习、交流与原理演示，为对原软件设计思想的移动端再实现，与 Premier Biosoft 无任何关联。原压缩包内资源著作权归著作方所有；如需正式使用请购买正版。引物设计结果仅供科研参考，实验前请自行复核。</div>
       </div></div>
-      <div class="footnote">Primer Premier 5 · Mobile Edition <span id="footVer">v1.0.0</span><br>纯前端离线运行 · 数据保存在本机浏览器</div>
+      <div class="footnote">Primer Premier 5 · Mobile Edition <span id="footVer">v1.1.0</span><br>纯前端离线运行 · 数据保存在本机浏览器</div>
     </section>
   </main>
 

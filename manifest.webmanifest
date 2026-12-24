@@ -1,0 +1,21 @@
+{
+  "name": "PP5 Mobile · 引物设计",
+  "short_name": "PP5引物",
+  "description": "Primer Premier 5 风格的离线引物设计工具：搜索、评估、结构分析、酶切、基序、多重 PCR、NCBI 验证。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f8fafd",
+  "theme_color": "#2b5cd9",
+  "categories": ["productivity", "education", "science"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

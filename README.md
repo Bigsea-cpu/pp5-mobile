@@ -14,12 +14,14 @@
 - **NCBI Primer-BLAST 一键验证**：带上模板与两条引物、产物 80–200、物种预设跳转
 - **偏好设置**：搜索参数、Tm/GC 规则、NCBI 预设
 - **应用内更新**：检查 `update.json` → 下载进度 → SHA-256 校验 → 暂存 → 一键重启升级
+- **安装到手机（PWA）**：顶栏下载图标 / 帮助菜单 / 关于页均可「安装到手机」，安卓 Chrome 一键安装、iPhone 用 Safari 添加到主屏幕，桌面图标、全屏独立运行、离线可用；也可下载单文件离线版 HTML
 - **响应式**：手机单列、平板双列、桌面宽屏两栏，窗口可最小化/最大化/关闭与还原
 
 ## 直接使用
 
-- 下载 `PrimerPremier5-Mobile.html`，双击用浏览器打开即可（完全离线，不依赖网络）。
-- 或访问 GitHub Pages（见下）。
+- 在线版（推荐，可安装到手机）：`https://bigsea-cpu.github.io/pp5-mobile/`
+- 离线版：下载 `PrimerPremier5-Mobile.html`，双击用浏览器打开即可（完全离线，不依赖网络）。
+- 安装到手机：在线版点顶栏的下载图标（或 关于页 →「安装到手机」），按提示操作即可；装好后断网也能用。
 
 ## 发布到 GitHub Pages
 
@@ -40,7 +42,7 @@ git push -u origin main
 ### 更新功能怎么配
 
 - 修改源码后执行 `python bundle.py`，会重新生成单文件 `PrimerPremier5-Mobile.html`。
-- 版本号写在 `index.html` 的 `<meta name="pp5-version" ...>`、`pp5-build`、`pp5-notes`。
+- 版本号写在 `index.html` 的 `<meta name="pp5-version" ...>`、`pp5-build`、`pp5-notes`；发布新版时请同步修改 `sw.js` 顶部的 `VER`（离线缓存按它分版本清理）。
 - 把新单文件与清单 `update.json` 放到同一站点目录下（例如仓库根目录或 `docs/`），清单格式：
 
 ```json
@@ -65,9 +67,13 @@ index.html                  页面与样式（开发入口）
 app.js                      主界面、搜索流程、逐碱基导航、窗口管理
 engine.js                   热力学/评分/结构分析核心算法
 primers.js                  结果详情、结构面板、报告
-tools.js                    酶切、基序、Edit、Multiplex、数据库、订购、更新
+tools.js                    酶切、基序、Edit、Multiplex、数据库、订购、更新、安装到手机
 data.js                     演示序列、酶表、基序表（由原软件数据文件提取）
 bundle.py                   把上述文件合并为一个离线 HTML
+manifest.webmanifest        PWA 清单（应用名、图标、独立窗口）
+sw.js                       Service Worker：联网优先 + 离线缓存
+icons/                      应用图标 180 / 192 / 512 / maskable
+make_icons.py               重新生成图标的脚本（需要 Pillow）
 PrimerPremier5-Mobile.html  打包产物（可直接分发）
 ```
 

@@ -842,13 +842,141 @@
   P.Tools.UPDATE = { meta: APP_META, cfg: updCfg, saveCfg: saveUpdCfg, cmpVer: cmpVer, stage: stageInfo, render: renderUpdateCard, applyStaged: applyStagedUpdate, openSettings: openUpdateSettings, uploadFromFile: uploadFromFile, inspectFile: inspectFile };
   P.Tools.parseMeta = metaFromHtml;
 
+  /* ================= Install to phone (PWA) / 离线版下载 ================= */
+  var INST = (function () {
+    var promptEvt = null;
+    function standalone() {
+      if (window.navigator && window.navigator.standalone === true) return true;
+      return !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    }
+    function ua() { return (window.navigator && navigator.userAgent) || ''; }
+    function isIOS() { return /iPad|iPhone|iPod/.test(ua()) || (/Macintosh/.test(ua()) && navigator.maxTouchPoints > 1); }
+    function isAndroid() { return /Android/i.test(ua()); }
+    function isWeChat() { return /MicroMessenger/i.test(ua()); }
+    function isFile() { return location.protocol === 'file:'; }
+    function isSingle() { return /PrimerPremier5-Mobile\.html$/i.test(location.pathname || ''); }
+    function canInstallEnv() { return location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'; }
+
+    function downloadSingle() {
+      if (isSingle()) { toast('当前已是离线单文件版，保存到手机即可离线打开'); return; }
+      var a = document.createElement('a');
+      a.href = 'PrimerPremier5-Mobile.html';
+      a.download = 'PrimerPremier5-Mobile.html';
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+      toast('开始下载离线版 HTML，保存后用浏览器即可离线打开');
+    }
+
+    function doPrompt() {
+      if (!promptEvt) { openGuide(); return; }
+      var e = promptEvt; promptEvt = null;
+      try { e.prompt(); } catch (err) { openGuide(); return; }
+      if (e.userChoice && e.userChoice.then) {
+        e.userChoice.then(function (ch) {
+          toast(ch && ch.outcome === 'accepted' ? '正在安装到手机，请稍候…' : '已取消安装，可稍后再装');
+          renderCard();
+        });
+      }
+      renderCard();
+    }
+
+    function guideSteps() {
+      if (isWeChat()) return [
+        '点右上角 <b>···</b>，选择「<b>在浏览器中打开</b>」（微信内置浏览器不能直接安装 APP）',
+        '在手机浏览器里打开后，再点本页「安装到手机」，按下面 Android / iPhone 的步骤操作'
+      ];
+      if (isFile()) return [
+        '当前是本地文件打开（file://），浏览器出于安全不允许安装。',
+        '请改用在线版 <b>https://bigsea-cpu.github.io/pp5-mobile/</b> 打开后再安装；或者直接点下方「下载离线版 HTML」保存到手机用浏览器打开。'
+      ];
+      if (isIOS()) return [
+        '用 <b>Safari</b> 打开本页（微信或其他浏览器里可能没有该选项）',
+        '点浏览器底部中间的 <b>分享</b> 按钮（方框 + 向上箭头）',
+        '在菜单里向下滑，点「<b>添加到主屏幕</b>」',
+        '右上角点「<b>添加</b>」，桌面就会出现 PP5 图标，点开就是全屏 APP，断网也能用'
+      ];
+      if (isAndroid()) return [
+        '用 <b>Chrome / Edge</b> 打开本页',
+        '如果弹出「安装应用 / 添加到主屏幕」提示，直接点安装',
+        '没弹出时：点右上角 <b>⋮</b> 菜单 →「<b>安装应用</b>」或「<b>添加到主屏幕</b>」→ 确认',
+        '桌面会出现 PP5 图标，点开是独立窗口 APP（无地址栏），离线也能用'
+      ];
+      return [
+        '电脑 Chrome / Edge：点地址栏右侧的「安装」图标，或右上角 <b>⋮</b> →「<b>安装 PP5 Mobile</b>」',
+        'Android 手机：Chrome 右上角 <b>⋮</b> →「安装应用」或「添加到主屏幕」',
+        'iPhone / iPad：Safari 底部「分享」→「添加到主屏幕」'
+      ];
+    }
+
+    function openGuide() {
+      var h = '<div class="inst-guide">';
+      if (standalone()) h += '<div class="inst-ok">✅ 已安装：当前正以 APP 模式运行（独立窗口、无地址栏，可离线使用）。</div>';
+      h += '<div class="sec-h">安装步骤</div><ol class="inst-steps">';
+      guideSteps().forEach(function (s) { h += '<li>' + s + '</li>'; });
+      h += '</ol><div class="hint">安装后桌面有 PP5 图标，全屏运行、不占空间，第一次打开后断网也能用。也可以点「下载离线版 HTML」（约 345 KB）存到手机，用浏览器直接打开。</div></div>';
+      var btns = [{ label: '关闭' }, { label: '下载离线版 HTML', fn: downloadSingle }];
+      if (promptEvt) btns.push({ label: '立即安装', primary: true, fn: function () { setTimeout(doPrompt, 80); } });
+      P.openDlg('安装到手机 / 下载 APP', h, btns);
+    }
+
+    function renderCard() {
+      var box = document.getElementById('instBody'); if (!box) return;
+      var pill, st, sub;
+      if (standalone()) { pill = '已安装'; st = '已安装 · 正以 APP 模式运行'; sub = '从桌面图标启动，独立窗口、无地址栏，离线也能用。'; }
+      else if (promptEvt) { pill = '可安装'; st = '可一键安装到本机'; sub = '点「立即安装」，确认后桌面就会出现 PP5 图标。'; }
+      else if (isWeChat()) { pill = '需浏览器打开'; st = '微信内不能直接安装'; sub = '点右上角 ··· → 在浏览器中打开，再安装到桌面。'; }
+      else if (isIOS()) { pill = 'iOS'; st = '添加到 iPhone / iPad 主屏幕'; sub = 'Safari 底部「分享」→「添加到主屏幕」，即可像 APP 一样全屏使用。'; }
+      else if (isAndroid()) { pill = 'Android'; st = '安装到 Android 手机'; sub = '浏览器右上角 ⋮ →「安装应用」或「添加到主屏幕」。'; }
+      else if (isFile()) { pill = '离线文件'; st = '本地文件打开，无法安装'; sub = '请用在线版安装到桌面，或下载离线版 HTML 保存到手机。'; }
+      else { pill = 'PWA'; st = '安装到手机 / 电脑桌面'; sub = 'Chrome / Edge 地址栏右侧点「安装」，或菜单里选「安装应用」。'; }
+      var tag = document.getElementById('instTag'); if (tag) tag.textContent = pill;
+      var h = '<div class="inst-head"><div class="inst-ico"><svg class="icon" style="width:26px;height:26px"><use href="#i-install"/></svg></div>' +
+        '<div class="inst-txt"><b>把 PP5 装到手机，像 APP 一样用</b>' +
+        '<div class="inst-st">' + esc(st) + '</div><div class="hint">' + esc(sub) + '</div></div></div>';
+      h += '<div class="inst-btns">';
+      if (!standalone()) {
+        if (promptEvt) h += '<button class="btn sm primary" id="instGo" type="button">立即安装到手机</button>';
+        else h += '<button class="btn sm primary" id="instGo" type="button">' + (isIOS() ? '查看安装步骤' : (isWeChat() || isFile() ? '怎么安装？' : '安装到手机')) + '</button>';
+      }
+      h += '<button class="btn sm" id="instDl" type="button">下载离线版 HTML</button>';
+      if (!standalone() && promptEvt) h += '<button class="inst-more" id="instGuide" type="button">查看步骤</button>';
+      h += '</div>';
+      box.innerHTML = h;
+    }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      promptEvt = e || true;
+      renderCard();
+    });
+    window.addEventListener('appinstalled', function () {
+      promptEvt = null; renderCard(); toast('PP5 已安装到桌面，可从桌面图标启动');
+    });
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(display-mode: standalone)');
+      if (mq.addEventListener) mq.addEventListener('change', renderCard);
+    }
+    if ('serviceWorker' in navigator && canInstallEnv()) {
+      window.addEventListener('load', function () {
+        try { navigator.serviceWorker.register('sw.js').catch(function () { }); } catch (e) { /* ignore */ }
+      });
+    }
+    return { render: renderCard, sheet: openGuide, prompt: doPrompt, download: downloadSingle, standalone: standalone, canPrompt: function () { return !!promptEvt; } };
+  })();
+  P.Tools.INSTALL = INST;
+
   /* ================= events ================= */
   function bind() {
     loadSets(); enzSetInfo(); renderCodes();
     /* software update wiring */
     document.addEventListener('click', function (ev) {
-      var t = ev.target && ev.target.closest ? ev.target.closest('#btnUpdCheck,#btnUpdFile,#btnUpdSet,#btnUpdRemove,#btnUpdApply,#updGenBtn') : null;
+      var t = ev.target && ev.target.closest ? ev.target.closest('#btnUpdCheck,#btnUpdFile,#btnUpdSet,#btnUpdRemove,#btnUpdApply,#updGenBtn,#instGo,#instDl,#instGuide') : null;
       if (!t) return;
+      if (t.id === 'instGo') { INST.canPrompt() ? INST.prompt() : INST.sheet(); return; }
+      if (t.id === 'instDl') { INST.download(); return; }
+      if (t.id === 'instGuide') { INST.sheet(); return; }
       if (t.id === 'btnUpdCheck') P.Tools.checkUpdate();
       else if (t.id === 'btnUpdFile') uploadFromFile();
       else if (t.id === 'btnUpdSet') openUpdateSettings();
@@ -858,6 +986,7 @@
     });
     var uf = $('#updFile'); if (uf) uf.addEventListener('change', onFilePicked);
     renderUpdateCard();
+    INST.render();
     setTimeout(P.Tools.autoUpdateCheck, 1500);
     $('#btnEnzSet').addEventListener('click', openEnzSetDialog);
     $('#btnEnzFilter').addEventListener('click', openEnzFilterDialog);

@@ -1042,6 +1042,8 @@
       { l: '重新打开全部窗口  Restore All Windows', a: 'win-restore-all' }
     ] },
     help: { title: '帮助 Help', items: [
+      { l: '安装到手机 / 下载 APP', a: 'install-app' },
+      null,
       { l: '检查更新  Check for Updates', a: 'check-update' },
       { l: '关于本应用', a: 'goto-about' },
       { l: '附录 A · 公式与算法', a: 'goto-formula' },
@@ -1133,6 +1135,7 @@
     if (a === 'ncbi-check') { ncbiCheck(); return; }
     if (a === 'ncbi-prefs') { PP5.Tools.openNcbiPrefs(); return; }
     if (a === 'goto-about') { switchPage('about'); return; }
+    if (a === 'install-app') { if (PP5.Tools.INSTALL) PP5.Tools.INSTALL.sheet(); return; }
     if (a === 'check-update') { switchPage('about'); PP5.Tools.checkUpdate(); return; }
     if (a === 'goto-formula') { switchPage('about'); var el = $('#sec-formula'); if (el) el.scrollIntoView(); return; }
     if (a === 'goto-codes') { openPanel('codes'); return; }
@@ -1284,6 +1287,7 @@
       if (b.dataset.p === 'tool') PP5.Tools.onShow();
     });
     $('#btnGoAbout').addEventListener('click', function () { switchPage('about'); });
+    if ($('#btnInstall')) $('#btnInstall').addEventListener('click', function () { if (PP5.Tools.INSTALL) PP5.Tools.INSTALL.sheet(); });
 
     /* generic segments / switches / inputs */
     $$('.seg').forEach(function (seg) {
