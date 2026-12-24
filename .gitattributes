@@ -1,0 +1,2 @@
+# 禁止行尾自动转换，保证各平台 clone 后 update.json 的 size / sha256 校验一致
+* -text

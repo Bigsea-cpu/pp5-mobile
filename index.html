@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#0a246a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="pp5-version" content="1.0.0">
+<meta name="pp5-build" content="2026-12-24">
+<meta name="pp5-channel" content="stable">
+<meta name="pp5-notes" content="现代化界面与手机 / 平板 / 桌面三档自适应布局 | 结果页支持逐碱基移动引物窗口（−1 bp / +1 bp）与逐条浏览 | 新增 NCBI Primer-BLAST 一键验证（默认 80–200 bp · Palaemon carinicauda） | 默认搜索条件 80–220 bp · 18–22 bp · GC 40–70% | 窗口最小化 / 最大化 / 关闭与任务栏可用 | 新增软件更新：检查更新、应用内一键升级、从文件更新">
+<title>Primer Premier 5 · Mobile</title>
+<script>
+/* Boot-time in-app update: when a newer build has been staged in this browser
+   (应用内更新), boot that build instead of the copy on disk. If the file on
+   disk is already as new as (or newer than) the staged copy, drop the stage.
+   The swap happens on DOMContentLoaded (a parser-time document.open() is
+   ignored by browsers); the old page stays hidden meanwhile. */
+(function () {
+  try {
+    var KEY = 'pp5m_staged_update', BOOT = 'pp5m_staged_boot';
+    var m = document.querySelector('meta[name="pp5-version"]');
+    var cur = m ? (m.getAttribute('content') || '0') : '0';
+    function cmp(a, b) {
+      var x = String(a).replace(/^v/i, '').split(/[.\-+]/), y = String(b).replace(/^v/i, '').split(/[.\-+]/), i;
+      for (i = 0; i < 4; i++) {
+        var p = parseInt(x[i] || '0', 10) || 0, q = parseInt(y[i] || '0', 10) || 0;
+        if (p !== q) return p > q ? 1 : -1;
+      }
+      return 0;
+    }
+    var raw = localStorage.getItem(KEY); if (!raw) return;
+    var o = JSON.parse(raw);
+    if (!o || !o.html || !o.version) { localStorage.removeItem(KEY); return; }
+    var c = cmp(o.version, cur);
+    if (c < 0) { localStorage.removeItem(KEY); return; }
+    if (c === 0) { if (sessionStorage.getItem(BOOT) !== o.version) { localStorage.removeItem(KEY); sessionStorage.removeItem(BOOT); } return; }
+    var root = document.documentElement;
+    root.className = (root.className ? root.className + ' ' : '') + 'upd-boot';
+    function swap() {
+      try {
+        sessionStorage.setItem(BOOT, o.version);
+        document.open(); document.write(o.html); document.close();
+      } catch (e) {
+        root.className = root.className.replace(/\bupd-boot\b/g, '');
+        try { sessionStorage.removeItem(BOOT); } catch (e2) { /* ignore */ }
+      }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', swap);
+    else swap();
+  } catch (e) { /* fall back to the on-disk build */ }
+})();
+</script>
+<style>
+/* ============ Classic Windows 2000 / Primer Premier 5 look ============ */
+:root{
+  --face:#d4d0c8; --face2:#c8c4bc; --hi:#ffffff; --sh:#808080; --dk:#404040;
+  --navy:#0a246a; --navy2:#2b5fa8; --blue:#0000c0; --red:#c00000;
+  --a:#008000; --t:#c00000; --g:#0000c0; --c:#800080;
+  --mono:Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:#3a6ea5;color:#000;font-family:Tahoma,"MS Sans Serif","Microsoft YaHei","PingFang SC",SimSun,sans-serif;font-size:12.5px;line-height:1.45}
+.app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--face);position:relative;overflow-x:hidden;border-left:2px solid var(--face);border-right:2px solid var(--face)}
+button,input,select,textarea{font-family:inherit;font-size:12.5px;color:#000;border-radius:0}
+button{cursor:pointer}
+.icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---- title bar + menu bar ---- */
+.topbar{position:sticky;top:0;z-index:30}
+.appbar{background:linear-gradient(90deg,#0a246a 0%,#2b5fa8 55%,#a6caf0 100%);color:#fff;padding:calc(env(safe-area-inset-top) + 3px) 4px 3px;display:flex;align-items:center;gap:5px}
+.logo{width:18px;height:18px;background:#fff;color:var(--red);font-weight:800;font-size:8px;display:grid;place-items:center;letter-spacing:-.3px;border:1px solid #000;flex:none}
+.apptitle{flex:1;min-width:0;display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden}
+.apptitle b{font-size:13px;letter-spacing:0;font-weight:700}
+.apptitle span{font-size:10px;opacity:.82;font-weight:400}
+.menubar{display:flex;background:var(--face);border-bottom:1px solid var(--sh);box-shadow:0 1px 0 var(--hi);padding:0 1px;overflow-x:auto;scrollbar-width:none}
+.menubar::-webkit-scrollbar{display:none}
+.menubar button{background:none;border:1px solid transparent;padding:4px 6px;font-size:12px;white-space:nowrap;flex:none;color:#000}
+.menubar button.on{border-color:var(--sh) var(--hi) var(--hi) var(--sh);background:#c8c4bc}
+.menudrop{display:none;position:fixed;z-index:45;background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:2px 2px 0 rgba(0,0,0,.35);min-width:200px;max-width:min(94vw,380px);max-height:74vh;overflow-y:auto;padding:2px}
+.menudrop.on{display:block}
+.menudrop .mi{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 20px;font-size:12.5px;white-space:nowrap;cursor:pointer;position:relative}
+.menudrop .mi:active,.menudrop .mi:hover{background:#0a246a;color:#fff}
+.menudrop .mi .k{margin-left:auto;font-size:10px;opacity:.65;padding-left:14px}
+.menudrop .ms{height:2px;border-top:1px solid var(--sh);border-bottom:1px solid var(--hi);margin:2px 3px}
+.menudrop .mi .tick{position:absolute;left:5px;font-weight:700}
+.menudrop .mh{padding:6px 12px 3px 8px;font-size:10.5px;color:#404040;border-bottom:1px solid var(--sh);box-shadow:0 1px 0 var(--hi);margin-bottom:2px}
+.mask{display:none;position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.15)}
+.mask.on{display:block}
+
+main{padding:5px 4px calc(64px + env(safe-area-inset-bottom))}
+.page{display:none}
+.page.on{display:block}
+
+/* ---- group boxes ---- */
+.card{background:var(--face);border:2px solid;border-color:var(--hi) var(--sh) var(--sh) var(--hi);box-shadow:inset -1px -1px 0 var(--dk);margin:0 0 6px;padding:2px}
+.card>h3{margin:0 0 2px;padding:2px 6px;font-size:12px;font-weight:700;letter-spacing:.1px;color:#fff;background:linear-gradient(90deg,#0a246a,#3a6ea5);display:flex;align-items:center;gap:5px}
+.card>h3 .tag{margin-left:auto;font-weight:400;letter-spacing:0;font-size:10.5px;opacity:.85}
+.body{padding:5px 6px}
+.hint{font-size:11px;color:#404040;line-height:1.5}
+.row{display:flex;gap:4px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+label.f{display:block;font-size:11.5px;color:#000;margin:0 0 3px}
+.field{margin-bottom:7px}
+.field:last-child{margin-bottom:0}
+fieldset.grp{border:1px solid var(--sh);box-shadow:inset 0 1px 0 var(--hi),0 1px 0 var(--hi);margin:0 0 7px;padding:5px 7px 6px}
+fieldset.grp legend{font-size:11.5px;font-weight:700;padding:0 4px;color:var(--navy)}
+
+/* ---- sunken fields ---- */
+input[type=text],input[type=number],textarea,select{width:100%;background:#fff;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);padding:4px 5px;outline:none;font-size:12.5px}
+input[type=text]:focus,input[type=number]:focus,textarea:focus,select:focus{background:#ffffe1}
+select{appearance:auto;padding:2px 3px}
+textarea{resize:vertical;min-height:74px;font-family:var(--mono);font-size:12px;line-height:1.55}
+
+/* ---- classic buttons ---- */
+.btn{background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset 1px 1px 0 var(--hi),inset -1px -1px 0 var(--sh);padding:4px 8px;font-weight:400;color:#000;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:30px;transition:none}
+.btn:active{border-color:var(--dk) var(--hi) var(--hi) var(--dk);box-shadow:inset 1px 1px 0 var(--sh);padding:5px 7px 3px 9px}
+.btn.primary{font-weight:700}
+.btn.primary:not(:active){box-shadow:inset 1px 1px 0 var(--hi),inset -1px -1px 0 var(--sh),inset 0 0 0 1px var(--navy)}
+.btn.ghost{background:var(--face)}
+.btn.sm{padding:2px 7px;min-height:26px;font-size:11.5px}
+.btn.block{width:100%}
+.btn.tiny{min-height:20px;padding:0 6px;font-size:10.5px;border-width:1px;box-shadow:none;border-color:var(--hi) var(--dk) var(--dk) var(--hi)}
+.btn.tiny:active{padding:1px 5px 0 7px}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.btn-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:4px}
+
+/* ---- segmented: row of classic push buttons ---- */
+.seg{display:flex;gap:2px}
+.seg button{flex:1;background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset 1px 1px 0 var(--hi),inset -1px -1px 0 var(--sh);padding:4px 2px;font-size:11.5px;color:#000;white-space:nowrap;min-height:28px}
+.seg button.on{border-color:var(--dk) var(--hi) var(--hi) var(--dk);box-shadow:inset 1px 1px 0 var(--sh);font-weight:700;color:var(--navy);background:#c8c4bc;padding:5px 1px 3px 3px}
+
+/* ---- stats ---- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:6px}
+.stat{background:#fff;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);padding:4px 2px;text-align:center}
+.stat b{display:block;font-size:14px;font-variant-numeric:tabular-nums}
+.stat span{font-size:10px;color:#404040}
+
+/* ---- sequence view (GeneTank) ---- */
+.seqview{font-family:var(--mono);font-size:12px;line-height:1.6;white-space:pre;overflow:auto;background:#fff;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);padding:5px;max-height:230px;letter-spacing:0}
+.seqview .pos{color:#808080;font-size:10px;user-select:none}
+.bA{color:var(--a);font-weight:700}.bT{color:var(--t);font-weight:700}.bG{color:var(--g);font-weight:700}.bC{color:var(--c);font-weight:700}
+mark{background:#ffff00;color:#000;padding:0}
+.seqhead{font-family:var(--mono);font-size:11px;color:#000080;padding:3px 5px;background:#fff;border:1px solid var(--sh);margin-top:5px;display:none;word-break:break-all}
+.seqhead.on{display:block}
+
+/* ---- key/value ---- */
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11.5px}
+.kv dt{color:#404040}
+.kv dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---- classic checkbox ---- */
+.switch{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--sh);box-shadow:0 1px 0 var(--hi);font-size:12px}
+.switch:last-child{border-bottom:0;box-shadow:none}
+.sw{width:16px;height:16px;background:#fff;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);padding:0;flex:none;position:relative}
+.sw::after{content:"";display:none;position:absolute;left:1px;top:-4px;font-size:14px;font-weight:800;color:var(--navy);line-height:16px}
+.sw.on::after{content:"✓";display:block}
+.ckline{display:flex;align-items:center;gap:5px;font-size:11.5px;margin-top:5px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
+
+/* ---- property-sheet tabs above the Results window ---- */
+.tabs{display:flex;gap:2px;margin:2px 4px -2px;position:relative;z-index:2}
+.tabs button{border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);border-bottom:0;background:var(--face);padding:4px 9px 6px;font-size:11.5px;color:#000;flex:1;text-align:center}
+.tabs button.on{font-weight:700;padding-bottom:8px;margin-bottom:-2px;position:relative;z-index:3;background:var(--face)}
+
+/* ---- desktop window ---- */
+.win{background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);margin-bottom:6px}
+.winbar{display:flex;align-items:center;gap:5px;padding:2px 3px;background:linear-gradient(90deg,#0a246a 0%,#2b5fa8 55%,#a6caf0 100%);color:#fff;font-weight:700;font-size:12px}
+.winbar .wico{width:14px;height:14px;background:#fff;border:1px solid #000;flex:none;position:relative}
+.winbar .wico::after{content:"";position:absolute;inset:2px;background:linear-gradient(90deg,#c00000 45%,#0000c0 45%)}
+.winbar .wbtns{margin-left:auto;display:flex;gap:2px}
+.winbar .wbtns i{width:17px;height:15px;background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);color:#000;font-style:normal;font-size:9px;line-height:9px;display:grid;place-items:center;font-weight:700;cursor:pointer}
+.winbar .wbtns i:active{border-color:var(--dk) var(--hi) var(--hi) var(--dk)}
+.toolbar{display:flex;align-items:center;gap:2px;padding:3px 3px 2px;border-bottom:1px solid var(--sh);box-shadow:0 1px 0 var(--hi);overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.toolbar::-webkit-scrollbar{display:none}
+.toolbar .tlab{font-size:11px;margin:0 2px 0 1px;flex:none}
+.toolbar .vsep{width:2px;height:18px;border-left:1px solid var(--sh);border-right:1px solid var(--hi);margin:0 3px;flex:none}
+.tbtn{background:var(--face);border:2px solid transparent;padding:1px 5px;font-size:11.5px;color:#000;display:inline-flex;align-items:center;gap:3px;min-height:24px;flex:none}
+.tbtn.on,.tbtn:active{border-color:var(--sh) var(--hi) var(--hi) var(--sh);background:#c8c4bc}
+.tbtn.sa{min-width:24px;justify-content:center;font-weight:700;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px 0 var(--sh)}
+.tbtn.sa.on{border-color:var(--sh) var(--hi) var(--hi) var(--sh);box-shadow:none;background:#c8c4bc;color:var(--navy)}
+
+/* ---- Direct Select row ---- */
+.dsrow{display:flex;align-items:center;gap:4px;margin:4px 4px 0;font-size:11.5px}
+.dsrow label{font-weight:700;flex:none}
+.dsrow input{flex:1;min-width:0;font-family:var(--mono);font-size:11px;padding:2px 4px}
+
+/* ---- white sunken sequence pane with ruler, primer rows, translation ---- */
+.seqpane{background:#fff;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);margin:4px;padding:2px 4px 4px;overflow-x:auto}
+.panebar{display:flex;align-items:center;gap:3px;font-size:10px;color:#404040;padding:2px 0 1px;min-width:330px}
+.panebar .sp{flex:1}
+.panebar .btn.tiny{min-height:18px;padding:0 5px;font-size:10px}
+.minimap{display:flex;align-items:center;gap:4px;padding-top:13px;font-size:9.5px;color:#000;min-width:330px;cursor:pointer}
+.mmlab{flex:none;color:#404040}
+.mmbar{position:relative;flex:1;height:10px;background:linear-gradient(90deg,#000080,#2b5fb8 45%,#9fc0e8);border:1px solid #404040}
+.mmprod{position:absolute;top:0;bottom:0;background:#b22222;opacity:.9}
+.mmwin{position:absolute;top:-1px;bottom:-1px;background:#000;opacity:.75;min-width:2px}
+.mmup,.mmdn{position:absolute;top:-12px;font-size:8.5px;font-weight:700;white-space:nowrap;transform:translateX(-50%);line-height:1}
+.mmup{color:var(--navy)}
+.mmdn{color:var(--red)}
+.seqpre{font-family:var(--mono);font-size:11px;line-height:1.34;white-space:pre;margin-top:2px;color:var(--blue);min-width:0}
+.seqpre .lb{color:#404040}
+.seqpre .ra{color:var(--red);font-weight:700}
+.seqpre .sb{color:var(--navy);font-weight:700}
+.seqpre .bar{color:var(--blue)}
+.seqpre .tk{color:#808080}
+.seqpre .nm{color:#000;font-weight:700}
+.seqpre .aa{color:#0000a0}
+.seqpre .cell{cursor:pointer}
+.seqpre .cell:hover{background:#ffffa0}
+.seqpre .mm{color:#b00000;font-weight:700;text-decoration:underline}
+.seqpre .hit{background:#ffff00}
+
+/* ---- classic grid tables ---- */
+.gridwrap{margin:0 4px 4px;overflow-x:auto}
+table.g{width:100%;border-collapse:collapse;font-size:11px;background:#fff}
+table.g th{background:var(--face);border:1px solid;border-color:var(--hi) var(--sh) var(--sh) var(--hi);padding:1px 2px;font-weight:700;text-align:center;white-space:nowrap;font-size:9.5px;line-height:1.15}
+table.g td{border:1px solid #909090;padding:1px 3px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:10.5px}
+table.g td.rowh{background:var(--face);font-weight:700;text-align:left;border:1px solid;border-color:var(--hi) var(--sh) var(--sh) var(--hi);padding:1px 3px;font-size:10.5px}
+table.g td.hot{color:var(--red);font-weight:700}
+table.g td.na{color:#808080}
+table.pgrid{table-layout:fixed;width:100%}
+table.pgrid th{font-size:8px;padding:1px 0;letter-spacing:-.1px}
+table.pgrid td{font-size:10px;padding:1px 1px}
+table.pgrid td.rowh{font-size:9.5px;padding:1px 3px}
+table.sgrid{min-width:260px}
+table.sgrid td.sbtn{background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset 1px 1px 0 var(--hi),inset -1px -1px 0 var(--sh);padding:3px 4px;font-size:11px;min-width:46px;cursor:pointer}
+table.sgrid td.found{color:var(--red);font-weight:700}
+table.sgrid td.sbtn.na{color:#808080;border-color:#c0bcb4 #ece9e0 #ece9e0 #c0bcb4;box-shadow:none;background:#d8d4cc;cursor:default}
+table.sgrid td.sbtn.down{border-color:var(--dk) var(--hi) var(--hi) var(--dk);box-shadow:inset 1px 1px 0 var(--sh);background:#c8c4bc}
+table.sgrid td.sbtn:not(.na):active{background:#c8c4bc}
+.structbox{display:flex;gap:5px;align-items:flex-start;margin:0 4px 5px}
+.structbox .gridwrap{margin:0;flex:1;min-width:0}
+.structside{width:78px;flex:none;padding-top:2px}
+.structnote{font-size:10px;line-height:1.35;min-height:26px;color:#000}
+.structside .btn{margin-top:3px;width:100%}
+.mss{margin:0 4px 5px;background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);padding:4px 5px}
+.mss .msst{font-size:11px;font-weight:700}
+.mss .msst span{font-weight:400;font-size:10px;color:#404040}
+.mss .mssg{font-size:11.5px;margin:1px 0 3px}
+.mss .mssg b{color:var(--red)}
+.mss .structview{margin:0;font-size:10.5px;min-height:0;padding:4px 6px}
+.mss .mssfoot{font-size:10px;color:#404040;margin-top:3px}
+.lnk{border:0;background:none;padding:0;margin:0;color:var(--blue);font:inherit;font-size:10px;text-decoration:underline;cursor:pointer}
+.mss .lnk{font-size:10px}
+
+/* ---- detail breakdown toggled by All ---- */
+.allsec{display:none;border-top:1px solid var(--sh);box-shadow:inset 0 1px 0 var(--hi);margin:0 4px 4px;padding:6px 2px 2px}
+.allsec.on{display:block}
+.allsec h4{margin:8px 0 4px;font-size:11px;color:#000080;font-weight:700}
+.allsec h4:first-child{margin-top:0}
+.detail{font-size:11.5px}
+.table{width:100%;border-collapse:collapse;font-size:11.5px;background:#fff}
+.table th{background:var(--face);border:1px solid;border-color:var(--hi) var(--sh) var(--sh) var(--hi);padding:2px 4px;font-weight:700;font-size:10.5px;text-align:left}
+.table td{border:1px solid #a0a0a0;padding:2px 4px;text-align:left;vertical-align:top}
+.table td:last-child,.table th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.table td.l,.table th.l{text-align:left}
+.tblwrap{margin-top:4px;overflow-x:auto;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);background:#fff}
+.tblwrap table.table td,.tblwrap table.table th{white-space:nowrap}
+.tblwrap table.table td.wrap{white-space:normal;min-width:120px}
+
+/* ---- result listbox ---- */
+.listbox{background:#fff;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);margin-bottom:6px;max-height:190px;overflow-y:auto}
+.listbox:empty{display:none}
+.resrow{display:flex;align-items:center;gap:5px;padding:3px 5px;font-size:11px;border-bottom:1px solid #e0e0e0;white-space:nowrap;cursor:pointer}
+.resrow:last-child{border-bottom:0}
+.resrow b{color:#000;flex:none}
+.resrow .lr{color:var(--red);font-weight:700;flex:none;min-width:20px;text-align:right}
+.resrow .lseq{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono);font-size:10.5px;color:#000080}
+.resrow .lmeta{flex:none;color:#404040;font-size:10.5px}
+.resrow.sel{background:#0a246a;color:#fff}
+.resrow.sel b,.resrow.sel .lr,.resrow.sel .lseq,.resrow.sel .lmeta{color:#fff}
+
+.empty{text-align:center;padding:26px 12px;color:#404040;background:var(--face);border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh)}
+.empty svg{width:34px;height:34px;stroke:#808080;margin-bottom:6px}
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:0 5px;background:var(--navy);color:#fff;border:1px solid #000}
+.badge.warn{background:#c8a000;color:#000}.badge.bad{background:var(--red);color:#fff}.badge.ok{background:#e0e0e0;color:#000;border-color:#808080}
+.badge.s{background:var(--navy)}.badge.a{background:#b22222}
+.notice{background:#ffffe1;border:1px solid #000;color:#000;padding:6px 8px;font-size:11.5px;line-height:1.5;margin:0}
+
+/* ---- taskbar-style bottom nav ---- */
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);background:var(--face);border-top:2px solid;border-color:var(--hi) var(--dk) var(--dk);display:grid;grid-template-columns:repeat(5,1fr);gap:2px;z-index:40;padding:3px 3px calc(3px + env(safe-area-inset-bottom))}
+.tabbar button{border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px 0 var(--sh);background:var(--face);padding:4px 1px 3px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10.5px;color:#000}
+.tabbar button.on{border-color:var(--dk) var(--hi) var(--hi) var(--dk);box-shadow:inset 1px 1px 0 var(--sh);font-weight:700;color:var(--navy);background:#c8c4bc}
+.tabbar .icon{width:17px;height:17px}
+
+.toast{position:fixed;bottom:calc(66px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,8px);background:#ffffe1;color:#000;border:1px solid #000;padding:5px 9px;font-size:11.5px;z-index:70;opacity:0;pointer-events:none;transition:.15s;max-width:92%;text-align:center;box-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---- modal dialogs ---- */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.32);z-index:50;display:none;align-items:center;justify-content:center;padding:18px}
+.overlay.on{display:flex}
+.progress{background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);width:100%;max-width:310px;box-shadow:2px 2px 0 rgba(0,0,0,.4)}
+.progress>b{display:block;background:linear-gradient(90deg,#0a246a 0%,#2b5fa8 60%,#a6caf0 100%);color:#fff;padding:2px 6px;font-size:12px}
+.progress .pbody{padding:9px 10px 10px}
+.progress .pbar{height:14px;background:#fff;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);margin:8px 0 4px;padding:1px}
+.progress .pbar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#000080 0 7px,transparent 7px 9px);transition:width .12s}
+#dlgOverlay{z-index:55}
+.dlg{background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);width:100%;max-width:420px;max-height:88vh;display:flex;flex-direction:column;box-shadow:3px 3px 0 rgba(0,0,0,.4)}
+.dlgbar{display:flex;align-items:center;gap:5px;background:linear-gradient(90deg,#0a246a,#2b5fa8 60%,#a6caf0);color:#fff;padding:3px 3px 3px 7px;font-size:12.5px;font-weight:700;flex:none}
+.dlgbar i{margin-left:auto;width:18px;height:16px;background:var(--face);color:#000;font-style:normal;display:grid;place-items:center;font-size:10px;border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);cursor:pointer}
+.dlgbody{padding:8px 9px;overflow-y:auto;font-size:12px}
+.dlgfoot{display:flex;justify-content:flex-end;gap:6px;padding:6px 9px;border-top:1px solid var(--sh);box-shadow:inset 0 1px 0 var(--hi);flex:none}
+.dlgfoot .btn{min-width:72px}
+
+details.adv{border-top:1px solid var(--sh);box-shadow:0 -1px 0 var(--hi)}
+details.adv summary{padding:4px 6px;font-size:11.5px;font-weight:700;color:var(--navy);list-style:none;cursor:pointer}
+details.adv summary::-webkit-details-marker{display:none}
+details.adv summary::before{content:"▸ ";color:#000}
+details.adv[open] summary::before{content:"▾ "}
+details.adv .body{border-top:1px solid var(--sh);box-shadow:inset 0 1px 0 var(--hi)}
+.formula{font-family:var(--mono);font-size:11px;background:#fff;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);padding:6px 7px;color:#000;overflow-x:auto;white-space:pre-wrap;line-height:1.55}
+
+.listitem{display:flex;align-items:center;gap:8px;padding:5px 8px;border-bottom:1px solid var(--sh);box-shadow:0 1px 0 var(--hi);font-size:12px;cursor:pointer}
+.listitem:last-child{border-bottom:0;box-shadow:none}
+.listitem .sub{font-size:10.5px;color:#404040}
+.listitem .arrow{margin-left:auto;color:#000;font-weight:700}
+.panel{display:none;padding:6px 8px;border-top:1px solid var(--sh);box-shadow:inset 0 1px 0 var(--hi);background:#dcd8d0}
+.panel.on{display:block}
+.footnote{text-align:center;color:#404040;font-size:10.5px;padding:4px 8px 12px;line-height:1.55}
+
+/* ---- structure box, charts, misc ---- */
+.structview{font-family:var(--mono);font-size:11px;line-height:1.35;background:#fff;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);padding:6px;white-space:pre;overflow-x:auto;margin:4px 0;min-height:44px}
+.chartbox{background:#fff;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);padding:4px;margin-top:4px}
+.chartbox svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.chartread{font-size:11px;color:#000;min-height:16px;margin-top:3px;font-family:var(--mono)}
+.mono{font-family:var(--mono)}
+.sec-h{font-size:11.5px;font-weight:700;color:var(--navy);margin:8px 0 3px}
+.sec-h:first-child{margin-top:0}
+/* DB / multi lists */
+.pickrow{display:flex;align-items:center;gap:5px;padding:4px 5px;border-bottom:1px solid #d8d4cc;font-size:11px;background:#fff;cursor:pointer}
+.pickrow:nth-child(even){background:#f4f2ee}
+.pickrow.on{background:#0a246a;color:#fff}
+.pickrow.on .mono,.pickrow.on .sub{color:#fff}
+.pickrow .mono{font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.pickrow .mini{font-size:10.5px;color:#404040;flex:none}
+.dbrow{cursor:pointer}
+.dbrow.on{background:#0a246a;color:#fff}
+.dbrow.on td{color:#fff}
+.chip{display:inline-block;padding:1px 5px;border:1px solid #000;background:#fff;font-size:10px;margin:1px 2px 1px 0;font-family:var(--mono)}
+.progline{height:8px;background:#fff;border:1px solid #808080;margin:2px 0}
+.progline i{display:block;height:100%;background:#0a246a}
+.setlist{max-height:46vh;overflow-y:auto;background:#fff;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);margin-top:4px}
+.setrow{display:flex;align-items:center;gap:5px;padding:3px 5px;border-bottom:1px solid #e4e1db;font-size:11px;cursor:pointer}
+.setrow input{width:15px;height:15px;margin:0;padding:0;flex:none}
+.setrow .mono{min-width:74px;font-weight:700}
+.maprow{display:flex;align-items:center;gap:5px;margin:2px 0;font-size:10.5px}
+.mapname{width:74px;flex:none;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mapbar{position:relative;flex:1;height:11px;background:linear-gradient(90deg,#dcd8d0,#f4f2ee);border:1px solid #808080}
+.mapbar i{position:absolute;top:-2px;bottom:-2px;width:2px;background:#c00000}
+.mapn{width:22px;flex:none;text-align:right;color:#404040}
+.seqline{font-size:11px;line-height:1.7;padding:2px 0;border-bottom:1px dashed #c8c4bc;word-break:break-all}
+
+/* ============ Modern refresh: keep PP5 window/menu structure, flatten the 3D chrome ============ */
+:root{
+  --face:#ffffff; --face2:#f2f5fb; --hi:#ffffff; --sh:#dce3ef; --dk:#b8c2d4;
+  --navy:#2b5cd9; --navy2:#4f7cf0; --blue:#1f5fd0; --red:#d83b4a;
+  --ink:#1b2740; --muted:#6d7a91; --line:#dfe6f1; --accent:#2b5cd9;
+  --soft:#eef3ff; --shadow:0 3px 14px rgba(27,52,102,.09);
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono","Courier New",monospace;
+}
+body{background:#eaf0fa;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.55}
+button,input,select,textarea{font-size:13px}
+.app{background:#f8fafd;border:0;box-shadow:0 0 40px rgba(27,52,102,.10)}
+.appbar{background:linear-gradient(100deg,#1e3fa8,#3a6ee8 70%,#6b9bff);padding:calc(env(safe-area-inset-top) + 6px) 10px 7px}
+.logo{width:22px;height:22px;border-radius:6px;border:0;background:#fff;color:var(--accent);font-size:9px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.apptitle b{font-size:13.5px;font-weight:650}
+.apptitle span{font-size:10.5px;opacity:.75}
+.barbtn{width:24px;height:24px;border-radius:7px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.38);color:#fff;display:grid;place-items:center;padding:0;flex:none;font-weight:700;font-size:12px}
+.menubar{background:#fff;border-bottom:1px solid var(--line);box-shadow:none;padding:3px 5px;gap:2px}
+.menubar button{border-radius:6px;padding:5px 9px;font-size:12px;color:#42506b}
+.menubar button.on{background:var(--soft);border-color:transparent;color:var(--accent);font-weight:700}
+.menudrop{border:1px solid var(--line);border-radius:11px;box-shadow:0 12px 32px rgba(20,40,90,.20);padding:5px;background:#fff}
+.menudrop .mh{border-bottom:1px solid var(--line);box-shadow:none;color:var(--muted);padding:6px 10px 5px}
+.menudrop .mi{border-radius:7px;padding:7px 11px 7px 16px;color:var(--ink);font-size:12.5px}
+.menudrop .mi:active,.menudrop .mi:hover{background:var(--accent);color:#fff}
+.menudrop .ms{border:0;border-top:1px solid var(--line);box-shadow:none;height:0;margin:4px 3px}
+main{padding:10px 8px calc(78px + env(safe-area-inset-bottom))}
+.card{border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow);padding:0;margin:0 0 10px;overflow:hidden;background:#fff}
+.card>h3{margin:0;padding:8px 11px;background:linear-gradient(90deg,#eef3ff,#f8faff);color:#25459c;border-bottom:1px solid #e3ebfb;font-size:12.5px;font-weight:700}
+.body{padding:9px 11px}
+.hint{color:var(--muted);font-size:11.5px;line-height:1.6}
+label.f{font-size:12px;color:#3a4761;margin-bottom:4px}
+fieldset.grp{border:1px solid var(--line);border-radius:9px;box-shadow:none;padding:8px 10px 10px;background:#fbfcff}
+fieldset.grp legend{color:var(--accent);font-size:11.5px}
+input[type=text],input[type=number],textarea,select{border:1px solid var(--line);border-radius:7px;background:#fff;padding:6px 8px;font-size:13px;box-shadow:0 1px 2px rgba(27,52,102,.04)}
+input[type=text]:focus,input[type=number]:focus,textarea:focus,select:focus{background:#fff;border-color:var(--accent);box-shadow:0 0 0 3px rgba(43,92,217,.13)}
+select{padding:5px 6px}
+textarea{line-height:1.6}
+.btn{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 2px rgba(27,52,102,.06);padding:6px 11px;min-height:34px;font-weight:500;color:var(--ink);transition:background .12s,border-color .12s,transform .08s}
+.btn:hover{border-color:#bccbf0;background:#f7faff}
+.btn:active{border-color:#b6c8f5;box-shadow:none;background:#eaf1ff;padding:6px 11px;transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;box-shadow:0 2px 6px rgba(43,92,217,.25)}
+.btn.primary:not(:active){box-shadow:0 2px 6px rgba(43,92,217,.25)}
+.btn.primary:hover{background:#2450c4;border-color:#2450c4}
+.btn.sm{min-height:28px;padding:4px 9px;font-size:12px;border-radius:7px}
+.btn.tiny{min-height:22px;padding:1px 8px;border-radius:6px;box-shadow:none;border:1px solid var(--line);font-size:11px}
+.btn.tiny:active{padding:1px 8px}
+.btn-row{gap:6px}
+.seg{background:#eef2f9;border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px}
+.seg button{background:transparent;border:0;box-shadow:none;border-radius:6px;padding:5px 3px;font-size:12px;min-height:30px;color:#5a6780}
+.seg button.on{background:#fff;border:0;box-shadow:0 1px 4px rgba(27,52,102,.14);color:var(--accent);font-weight:700;padding:5px 3px}
+.stats{gap:6px;margin-top:8px}
+.stat{border:1px solid var(--line);border-radius:9px;padding:7px 3px;box-shadow:0 1px 2px rgba(27,52,102,.05)}
+.stat b{font-size:15px;color:var(--accent)}
+.stat span{color:var(--muted)}
+.seqview,.seqpane,.seqhead,.structview,.formula,.chartbox,.tblwrap,.listbox,.setlist,.empty,.notice,.mss{border:1px solid var(--line);border-radius:9px;box-shadow:none}
+.seqview{padding:8px;line-height:1.7}
+.seqhead{font-size:11px}
+.mss{background:#f7f9ff;padding:8px 10px;box-shadow:var(--shadow)}
+.mss .structview{border:1px solid var(--line)}
+.notice{background:#fff8e6;border-color:#f2dda8;color:#5b4a1d;padding:8px 10px}
+.formula{color:#2b3a57}
+.kv dt{color:var(--muted)}
+.kv dd{color:var(--ink)}
+.switch{border-bottom:1px solid var(--line);box-shadow:none;padding:6px 0;font-size:12.5px}
+.sw{width:18px;height:18px;border:1.5px solid #c3cde0;border-radius:5px;background:#fff}
+.sw.on{background:var(--accent);border-color:var(--accent)}
+.sw::after,.sw.on::after{left:3px;top:-3px;font-size:12px;line-height:18px;color:#fff}
+.sw.on::after{content:"✓";display:block}
+.ckline{font-size:12px;color:#3a4761}
+.grid2{gap:8px}
+.sec-h{color:var(--accent);font-size:12px;margin:10px 0 5px}
+.badge{border:0;border-radius:999px;padding:1px 8px;font-size:10px;background:var(--accent)}
+.badge.warn{background:#f6c344;color:#4a3600}.badge.bad{background:#ffe6e9;color:#c0273a}.badge.ok{background:#eef2f8;color:#5a6780}
+.badge.s{background:var(--accent)}.badge.a{background:var(--red);color:#fff}
+.lnk{color:var(--accent);font-size:10.5px;text-decoration:none;border-bottom:1px dotted currentColor}
+.chip{border:1px solid var(--line);border-radius:999px;background:#fff}
+.progline{border:1px solid var(--line);border-radius:5px}
+.progline i{background:var(--accent)}
+.mapbar{border:1px solid var(--line);border-radius:5px;background:#eef2f9}
+.allsec{border-top:1px solid var(--line);box-shadow:none}
+details.adv{border-top:1px solid var(--line);box-shadow:none}
+details.adv .body{border-top:1px solid var(--line);box-shadow:none}
+table.g th,.table th{border:1px solid var(--line);background:#f5f8fe}
+table.g td,.table td{border:1px solid #e8edf6}
+table.g td.rowh{background:#f5f8fe;border:1px solid var(--line)}
+table.sgrid td.sbtn{border:1px solid var(--line);border-radius:7px;box-shadow:none;background:#fff;padding:5px 6px}
+table.sgrid td.sbtn.down{background:var(--soft);border-color:#b9cdf3;box-shadow:none;color:var(--accent)}
+table.sgrid td.sbtn.na{background:#f2f4f8;border-color:#e8edf6}
+.pickrow{border-bottom:1px solid #edf1f8;background:#fff}
+.pickrow.on,.dbrow.on{background:var(--accent);color:#fff}
+.resrow{border-bottom:1px solid #f0f3f9;padding:6px 7px}
+.resrow.sel{background:var(--accent)}
+.listitem{border-bottom:1px solid var(--line);box-shadow:none;padding:8px}
+.panel{background:#f7f9fd;border-top:1px solid var(--line);box-shadow:none}
+.footnote{color:var(--muted)}
+
+/* ---- desktop window, now flat with real controls ---- */
+.win{background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow);margin-bottom:10px;overflow:hidden}
+.winbar{background:linear-gradient(90deg,#eef3ff,#f6f9ff);color:#243a6b;border-bottom:1px solid #e0e8f8;padding:7px 8px;font-size:12.5px;font-weight:700}
+.winbar .wico{width:16px;height:16px;border-radius:5px;border:0;background:linear-gradient(135deg,#3a6ee8,#8f5cf0)}
+.winbar .wico::after{inset:3px;border-radius:2px}
+.winbar .wbtns{gap:4px}
+.winbar .wbtns i{width:22px;height:22px;border-radius:6px;border:1px solid #d8e2f2;background:#fff;color:#5c6b87;font-size:12px;line-height:1;font-style:normal;font-weight:600;transition:background .12s,color .12s,transform .08s}
+.winbar .wbtns i:hover{background:#e9f0ff;border-color:#b9cdf3;color:var(--accent)}
+.winbar .wbtns i:active{border-color:#b9cdf3;transform:translateY(1px)}
+.winbar .wbtns i.x:hover{background:#ffe9ec;border-color:#f4b8c0;color:#c0273a}
+.win.min>.winbar{cursor:pointer;border-bottom:0}
+.win.min>:not(.winbar){display:none}
+.win.min{margin-bottom:6px;box-shadow:0 1px 6px rgba(27,52,102,.07)}
+.win.min .wbtns i[data-wb="max"]{display:none}
+.win.closed{display:none}
+.win.max{position:fixed;left:50%;transform:translateX(-50%);width:min(100%,520px);z-index:48;margin:0;border-radius:12px 12px 0 0;border-bottom:0;overflow-y:auto;box-shadow:0 -6px 30px rgba(20,40,90,.22)}
+body.win-max{overflow:hidden}
+.toolbar{background:#fbfcff;border-bottom:1px solid var(--line);box-shadow:none;padding:5px 6px;gap:3px}
+.tbtn{background:transparent;border:1px solid transparent;border-radius:6px;min-height:28px;padding:2px 8px;font-size:12px;color:#5a6780}
+.tbtn.on,.tbtn:active{background:var(--soft);border-color:#d7e3ff;color:var(--accent);font-weight:600}
+.tbtn.sa{border-color:var(--line);box-shadow:none;background:#fff}
+.tbtn.sa.on{background:var(--soft);border-color:#d7e3ff;color:var(--accent)}
+.tabs{margin:2px 6px -1px;gap:4px}
+.tabs button{border:1px solid var(--line);border-bottom:0;border-radius:9px 9px 0 0;background:#eef2f9;color:#5a6780;padding:6px 10px;font-size:12px}
+.tabs button.on{background:#fff;color:var(--accent);font-weight:700;padding-bottom:9px}
+.dsrow{font-size:12px;margin:6px 6px 0}
+.dsrow input{border:1px solid var(--line);border-radius:6px}
+.gridwrap{margin:0 4px 6px}
+
+/* ---- sequential primer browsing ---- */
+.navrow{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;padding:8px 9px 4px;background:#fff}
+.navrow .btn{white-space:nowrap}
+.navpos{text-align:center;min-width:0;line-height:1.3}
+.navpos b{display:block;font-size:12px;color:var(--accent);font-variant-numeric:tabular-nums}
+.navpos span{display:block;font-size:10.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.navjump{display:flex;align-items:center;gap:5px;padding:0 9px 8px;font-size:11px;color:var(--muted);background:#fff;border-bottom:1px solid var(--line)}
+.navjump input{width:62px;padding:3px 6px;font-size:11.5px;text-align:center}
+.navjump .navhint{margin-left:auto;font-size:10px;color:#93a0b6;white-space:nowrap}
+.panebar{min-width:390px}
+.panebar .btn.tiny[data-bp]{min-width:22px;padding:1px 3px;color:var(--accent);font-weight:700}
+/* single-base primer walking row */
+.navjump{flex-wrap:wrap;row-gap:4px;gap:3px;padding:0 6px 8px}
+.navjump input{width:40px;padding:3px 2px;font-size:11px}
+.navjump .navsep{color:#c9d3e5;font-size:11px}
+.navjump .navhint{width:100%;margin-left:0;text-align:right;font-size:9.5px;color:#93a0b6;white-space:normal;line-height:1.3}
+.navrow .btn{min-width:74px}
+.walkbar{display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 8px 0;font-size:10.5px;color:var(--muted)}
+.walkbar b{color:var(--accent);font-variant-numeric:tabular-nums}
+
+/* ---- closed-window taskbar dock ---- */
+.windock{position:fixed;bottom:calc(58px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(100%,520px);padding:0 8px;z-index:41;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;pointer-events:none}
+.windock::-webkit-scrollbar{display:none}
+.windock:empty{display:none}
+.windock button{pointer-events:auto;flex:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:11px;color:var(--accent);box-shadow:0 2px 8px rgba(20,40,90,.14);font-weight:600}
+
+/* ---- bottom nav, toast, dialogs ---- */
+.tabbar{background:rgba(255,255,255,.96);border-top:1px solid var(--line);box-shadow:0 -3px 16px rgba(20,40,90,.08);padding:5px 6px calc(5px + env(safe-area-inset-bottom));gap:3px;backdrop-filter:blur(8px)}
+.tabbar button{border:0;box-shadow:none;background:transparent;border-radius:9px;padding:5px 1px 4px;color:#7a879e;font-size:10.5px}
+.tabbar button.on{background:var(--soft);color:var(--accent);font-weight:700;box-shadow:none}
+.tabbar .icon{width:19px;height:19px}
+.toast{background:#1f2d4a;color:#fff;border:0;border-radius:9px;padding:8px 13px;font-size:12px;box-shadow:0 8px 24px rgba(10,20,50,.30);bottom:calc(100px + env(safe-area-inset-bottom))}
+.overlay{background:rgba(18,32,60,.42);backdrop-filter:blur(2px)}
+.progress{border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(10,20,50,.28);overflow:hidden}
+.progress>b{background:var(--accent);padding:8px 12px;font-size:12.5px}
+.progress .pbar{border:1px solid var(--line);border-radius:7px;height:12px;padding:1px}
+.progress .pbar i{background:linear-gradient(90deg,#3a6ee8,#7aa0ff);border-radius:5px}
+.dlg{border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(10,20,50,.30);overflow:hidden}
+.dlgbar{background:var(--accent);padding:8px 10px;color:#fff}
+.dlgbar i{background:rgba(255,255,255,.20);border:0;border-radius:6px;color:#fff;width:22px;height:22px}
+.dlgbody{padding:12px 13px}
+.dlgfoot{border-top:1px solid var(--line);box-shadow:none;background:#fafbfe}
+
+/* ============ Responsive layout ============
+   phone   (< 700px) : single column, full width - unchanged mobile layout
+   tablet  (700-1023): fluid width, two-column cards where useful, floating dock
+   desktop (1024+)   : wide canvas (max 1360px), Results split into
+                       [properties / sequence pane] | [result list]            */
+@media (min-width:700px){
+  body{background:#e8eef9}
+  .app{max-width:none;background:transparent;box-shadow:none;border:0}
+  .appbar{padding:calc(env(safe-area-inset-top) + 11px) 20px 10px}
+  .logo{width:28px;height:28px;font-size:10.5px;border-radius:8px}
+  .apptitle b{font-size:15.5px}
+  .apptitle span{font-size:11px}
+  .menubar{padding:4px 14px 0;gap:2px;overflow:visible}
+  .menubar button{padding:6px 13px;font-size:13px;border-radius:8px 8px 0 0}
+  .menudrop .mi{padding:8px 14px 8px 22px;font-size:13px}
+  .menudrop .mh{padding:8px 14px 6px 10px;font-size:11.5px}
+  main{padding:14px 18px calc(100px + env(safe-area-inset-bottom))}
+  .page{max-width:1360px;margin:0 auto}
+  .win{margin-bottom:12px}
+  .card{margin-bottom:12px}
+  .card>h3{padding:9px 13px;font-size:13px}
+  .body{padding:11px 13px}
+  .hint{font-size:12px}
+  label.f{font-size:12.5px;margin-bottom:5px}
+  .field{margin-bottom:10px}
+  fieldset.grp{padding:8px 11px 9px}
+  fieldset.grp legend{font-size:12.5px}
+  input[type=text],input[type=number],textarea,select{font-size:13.5px;padding:7px 9px}
+  textarea{min-height:120px;font-size:12.5px}
+  .btn{min-height:36px;padding:7px 13px;font-size:13px}
+  .btn.sm{min-height:32px;padding:5px 12px;font-size:12.5px}
+  .btn.tiny{min-height:26px;padding:2px 8px;font-size:11.5px}
+  .btn-row{gap:8px}
+  .seg{gap:3px;padding:3px}
+  .seg button{min-height:34px;font-size:12.5px}
+  .grid2{gap:10px 14px}
+  .kv{font-size:12.5px;gap:5px 10px}
+  .switch{padding:8px 0;font-size:13px}
+  .ckline{font-size:12.5px}
+  .seqview{max-height:420px;padding:10px 12px;font-size:12.5px}
+  .tabs button{padding:8px 14px;font-size:12.5px}
+  .winbar{padding:9px 11px;font-size:13px}
+  .toolbar{padding:6px 8px;gap:4px}
+  .tbtn{min-height:32px;padding:4px 12px;font-size:13px}
+  .resrow{padding:7px 9px;font-size:12px}
+  .resrow .lseq{font-size:12px}
+  .resrow .lmeta{font-size:11.5px}
+  .listitem{padding:10px 12px;font-size:13px}
+  .footnote{font-size:11.5px}
+  .tblwrap table.table{font-size:12.5px}
+  .formula{font-size:11.5px;padding:8px 10px}
+  .dlg{max-width:480px}
+  .dlgbody{padding:14px 15px}
+
+  /* floating bottom dock */
+  .tabbar{width:min(calc(100% - 36px),640px);bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px rgba(20,40,90,.16);padding:5px 8px}
+  .tabbar button{font-size:11.5px;padding:6px 2px;border-radius:10px}
+  .tabbar .icon{width:20px;height:20px}
+  .windock{bottom:calc(90px + env(safe-area-inset-bottom));width:min(calc(100% - 36px),640px)}
+  .toast{bottom:calc(112px + env(safe-area-inset-bottom));font-size:12.5px;max-width:70%}
+  .win.max{width:min(calc(100vw - 48px),1180px);border-radius:14px 14px 0 0}
+
+  /* ---- GeneTank: input | sequence view, translate full width ---- */
+  #page-seq.on{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:14px;align-items:start}
+  #page-seq>*{margin-bottom:0}
+  #page-seq>#cardTranslate,#page-seq>.notice{grid-column:1 / -1}
+  #page-seq>#cardSeqView .seqview{max-height:520px}
+
+  /* ---- Search Criteria | Search Parameters ---- */
+  #page-search.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+  #page-search>*{margin-bottom:0}
+
+  /* ---- Edit / Multiplex / Tools: comfortable reading width ---- */
+  #page-edit,#page-multi,#page-tool{max-width:940px}
+
+  /* ---- About: 2-column cards, disclaimer spans both ---- */
+  #page-about.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+  #page-about>*{margin-bottom:0}
+  #page-about>div:nth-last-child(2),#page-about>.footnote{grid-column:1 / -1}
+
+  /* ---- results toolbar / walk bar / tables ---- */
+  .navrow{padding:10px 12px 6px}
+  .navrow .btn{min-width:96px;min-height:36px}
+  .navpos b{font-size:13px}
+  .navpos span{font-size:11.5px}
+  .navjump{padding:0 12px 10px;gap:6px;font-size:11.5px}
+  .navjump input{width:56px;padding:4px 6px;font-size:12px}
+  .navjump .navhint{width:auto;margin-left:auto;text-align:right;font-size:10.5px;white-space:nowrap}
+  .dsrow{margin:8px 8px 0;font-size:12.5px}
+  .dsrow input{font-size:12.5px;padding:7px 9px}
+  .gridwrap{margin:0 6px 8px}
+  table.g th,table.g td{font-size:12px;padding:5px 6px}
+  #resList{max-height:300px}
+}
+
+@media (min-width:1024px){
+  main{padding:16px 22px calc(104px + env(safe-area-inset-bottom))}
+
+  /* ---- Results: window on the left, result list on the right ---- */
+  #page-result.on{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(300px,.88fr);grid-template-rows:auto auto 1fr auto;gap:0 16px;align-items:start}
+  #page-result>#resTabs{grid-column:1;grid-row:1;margin:0 6px -1px}
+  #page-result>#resWin{grid-column:1;grid-row:2 / span 3;margin-bottom:0}
+  #page-result>#resSummary{grid-column:2;grid-row:1;margin:0 0 8px !important;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:9px;line-height:1.65}
+  #page-result>#resList{grid-column:2;grid-row:2;max-height:calc(100vh - 300px);min-height:170px;margin-bottom:8px}
+  #page-result>#resEmpty{grid-column:2;grid-row:2}
+  #page-result>#resTools{grid-column:2;grid-row:3;margin-bottom:0;gap:8px}
+  #resSummary b{color:var(--accent)}
+}
+
+/* ---- software update ---- */
+html.upd-boot body{visibility:hidden}
+.tabbar button{position:relative}
+.tabdot{position:absolute;top:3px;right:calc(50% - 17px);width:7px;height:7px;border-radius:50%;background:#e8453c;box-shadow:0 0 0 2px #fff}
+.tabdot[hidden]{display:none}
+.upd-cur{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.upd-curver b{font-size:16px;color:var(--accent);letter-spacing:.2px}
+.upd-curver span{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+.upd-pill{font-size:10.5px;border-radius:999px;padding:2px 9px;background:#eef3ff;color:var(--accent);font-weight:600;white-space:nowrap}
+.upd-pill.new{background:#ffe9ec;color:#c0273a}
+.upd-pill.installed{background:#e7f6ec;color:#1b7a3d}
+.upd-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.upd-actions .btn{width:100%;padding-left:4px;padding-right:4px}
+.upd-meta{font-size:11px;color:var(--muted);line-height:1.65;word-break:break-all}
+.upd-notes{margin:0;padding:0 0 0 17px;font-size:12.5px;color:#2b3a57;line-height:1.75}
+.upd-notes li{margin:1px 0}
+.upd-head{border:1px solid var(--line);border-radius:10px;background:#f7f9ff;padding:10px 12px;margin-bottom:10px}
+.upd-vers{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;flex-wrap:wrap}
+.upd-vers .from{color:var(--muted);font-weight:500}
+.upd-vers .ar{color:var(--muted)}
+.upd-vers .to{color:var(--accent)}
+.upd-sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+.upd-card-note{background:#fff8e6;border:1px solid #f2dda8;color:#5b4a1d;border-radius:9px;padding:7px 10px;font-size:11.5px;line-height:1.6;margin:8px 0}
+.upd-prog{margin-top:10px;display:none}
+.upd-prog.on{display:block}
+.upd-prog .pbar{height:10px;border:1px solid var(--line);border-radius:6px;background:#eef2f9;overflow:hidden;padding:0}
+.upd-prog .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3a6ee8,#7aa0ff);border-radius:5px;transition:width .15s}
+.upd-prog small{display:block;margin-top:4px;font-size:11px;color:var(--muted)}
+.upd-ok{font-size:12.5px;color:#175c31;background:#eefaf1;border:1px solid #c8e9d2;border-radius:9px;padding:9px 11px;margin-bottom:8px;line-height:1.6}
+.upd-err{font-size:12px;color:#8a2b1f;background:#fff2f0;border:1px solid #f4c7bf;border-radius:9px;padding:9px 11px;margin-bottom:8px;line-height:1.65;word-break:break-word}
+.upd-staged{background:#eefaf1;border:1px solid #c8e9d2;color:#175c31;border-radius:9px;padding:8px 10px;font-size:11.5px;line-height:1.6;margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.upd-staged .btn{flex:none}
+.upd-notes-cur{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.upd-notes-cur b{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px;font-weight:600}
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-seq" viewBox="0 0 24 24"><path d="M4 5c0 5 16 9 16 14M20 5C20 10 4 14 4 19M6 8h12M6 16h12"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 10.5h5M10.5 8v5"/></symbol>
+  <symbol id="i-result" viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/><circle cx="18" cy="18" r="3"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14 6l4 4M3 21l4.5-1 10-10a2.1 2.1 0 00-3-3l-10 10L3 21z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9a4 4 0 010 6M19.5 6.5a7.5 7.5 0 010 11"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></symbol>
+</svg>
+
+<div class="app">
+  <div class="topbar">
+    <header class="appbar">
+      <div class="logo">PP5</div>
+      <div class="apptitle"><b>Primer Premier 5 - Mobile</b><span>Mobile Edition · <i id="appVer" style="font-style:normal">v1.0.0</i></span></div>
+      <button class="barbtn" id="btnGoAbout" title="关于 / 帮助">?</button>
+    </header>
+    <nav class="menubar" id="menubar">
+      <button data-menu="file">文件</button>
+      <button data-menu="edit">编辑</button>
+      <button data-menu="view">查看</button>
+      <button data-menu="func">功能</button>
+      <button data-menu="report">报告</button>
+      <button data-menu="window">窗口</button>
+      <button data-menu="help">帮助</button>
+    </nav>
+  </div>
+  <div class="mask" id="menuMask"></div>
+  <div class="menudrop" id="menudrop"></div>
+
+  <main>
+    <!-- ============================================================ GeneTank -->
+    <section class="page on" id="page-seq">
+      <div class="win" id="winGeneTank" data-wtitle="GeneTank 序列">
+        <div class="winbar"><span class="wico"></span><b>GeneTank</b><span class="wbtns"><i data-wb="min" title="最小化">−</i><i data-wb="max" title="最大化 / 还原">□</i><i data-wb="close" class="x" title="关闭">×</i></span></div>
+        <div class="body">
+          <textarea id="seqInput" spellcheck="false" placeholder="粘贴 DNA 序列或 FASTA（自动忽略标题行、数字与空白）&#10;例：>my_gene&#10;ATGAGCACTGAAAGCATGATCCGGGAC..."></textarea>
+          <div class="btn-row" style="margin-top:5px">
+            <button class="btn sm" id="btnDemo">示例序列</button>
+            <button class="btn sm" id="btnPaste">粘贴</button>
+            <button class="btn sm" id="btnClear">清空</button>
+            <button class="btn sm" id="btnSpeak"><svg class="icon" style="width:13px;height:13px"><use href="#i-sound"/></svg>朗读</button>
+          </div>
+          <div class="seqhead" id="seqHeader"></div>
+          <div class="stats" id="seqStats">
+            <div class="stat"><b id="stLen">0</b><span>长度 bp</span></div>
+            <div class="stat"><b id="stGC">0%</b><span>GC 含量</span></div>
+            <div class="stat"><b id="stTm">—</b><span>序列 Tm ℃</span></div>
+            <div class="stat"><b id="stName">—</b><span>序列名</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="cardSeqView">
+        <h3>Sequence View · 序列窗口<span class="tag" id="seqTag">未载入</span></h3>
+        <div class="body">
+          <div class="seg" id="segStrand" style="margin-bottom:5px">
+            <button class="on" data-v="sense">正义链 Sense</button>
+            <button data-v="anti">反义链</button>
+            <button data-v="both">双链 dsDNA</button>
+          </div>
+          <div class="row" style="margin-bottom:5px">
+            <div class="seg grow" id="segGroup"><button data-g="10" class="on">分组 10</button><button data-g="3">分组 3</button><button data-g="0">连续</button></div>
+            <button class="btn sm" id="btnRevComp">↔ 反向互补</button>
+          </div>
+          <div class="row" style="margin-bottom:5px">
+            <input type="text" class="grow" id="findInput" placeholder="查找模式（如 GATG、TATAAT、GGWCC）">
+            <button class="btn sm" id="btnFind">Find</button>
+            <button class="btn sm" id="btnFindNext">Next</button>
+          </div>
+          <div class="row" style="margin-bottom:5px">
+            <input type="number" class="grow" id="gotoInput" placeholder="转到碱基位置 Go To Position" min="1" style="font-family:inherit">
+            <button class="btn sm" id="btnGoto">Go</button>
+          </div>
+          <div class="seqview" id="seqView"><span class="hint">载入序列后在此显示</span></div>
+          <div class="hint" id="findOut" style="margin-top:5px"></div>
+        </div>
+      </div>
+
+      <div class="card" id="cardTranslate">
+        <h3>Translate · 翻译<span class="tag">To Protein / To DNA</span></h3>
+        <div class="body">
+          <div class="row" style="margin-bottom:5px">
+            <label class="f" style="margin:0;flex:none">Reading Frame</label>
+            <select id="selFrame" class="grow">
+              <option value="0">+1 正向</option><option value="1">+2 正向</option><option value="2">+3 正向</option>
+              <option value="rc0">-1 反向</option><option value="rc1">-2 反向</option><option value="rc2">-3 反向</option>
+            </select>
+            <button class="btn sm" id="btnTranslate">To Protein</button>
+          </div>
+          <div id="transOut" class="hint"></div>
+          <div class="sec-h" style="margin-top:8px">To DNA · 蛋白质 → 简并 DNA</div>
+          <div class="row">
+            <input type="text" class="grow mono" id="proteinInput" placeholder="单字母氨基酸序列，如 MKLVIIA">
+            <button class="btn sm" id="btnToDNA">To DNA</button>
+          </div>
+          <div id="toDnaOut" class="hint" style="margin-top:4px"></div>
+        </div>
+      </div>
+
+      <div class="notice">GeneTank 是原软件的序列窗口：可粘贴/编辑序列、切换链与分组、查找、转到位置、反向互补、语音朗读、翻译。顶部菜单「功能」可进入 Primer / Enzyme / Motif / Database / Order。</div>
+    </section>
+
+    <!-- ============================================================ Search Criteria -->
+    <section class="page" id="page-search">
+      <div class="win" id="winSearch" data-wtitle="搜索条件">
+        <div class="winbar"><span class="wico"></span><b>Search Criteria</b><span class="wbtns"><i data-wb="min" title="最小化">−</i><i data-wb="max" title="最大化 / 还原">□</i><i data-wb="close" class="x" title="关闭">×</i></span></div>
+        <div class="body">
+          <div class="grid2" style="margin-bottom:6px">
+            <button class="btn sm" id="btnPresetDefault">恢复启动默认值</button>
+            <button class="btn sm" id="btnPresetPP5">载入 PP5 原版搜索条件</button>
+          </div>
+          <div class="field"><label class="f">Search For · 搜索目标</label>
+            <div class="seg" id="segTarget">
+              <button class="on" data-v="pair">引物对</button><button data-v="sense">正义引物</button><button data-v="anti">反义引物</button><button data-v="both">两条单引物</button>
+            </div>
+          </div>
+          <div class="field"><label class="f">Search Type · 引物用途</label>
+            <select id="selType">
+              <option value="pcr">PCR Primers（PCR 引物）</option>
+              <option value="seq">Sequencing Primers（测序引物）</option>
+              <option value="probe">Hybridization Probes（杂交探针）</option>
+            </select>
+            <label class="ckline"><button class="sw on" data-sw="typeAuto"></button>根据用途自动调整搜索参数（Tm / GC 下限）</label>
+          </div>
+          <div class="field"><label class="f">Search Mode · 搜索模式</label>
+            <div class="seg" id="segMode"><button class="on" data-v="auto">自动 Automatic</button><button data-v="manual">手动 Manual</button></div>
+            <div class="hint" style="margin-top:4px" id="modeHint"></div>
+          </div>
+          <div class="field"><label class="f">Stringency · 严格度</label>
+            <div class="seg" id="segStringency">
+              <button data-v="5">极高</button><button data-v="4">高</button><button class="on" data-v="3">中</button><button data-v="2">低</button><button data-v="1">最低</button>
+            </div>
+            <div class="hint" style="margin-top:4px" id="strHint"></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label class="f">搜索起始碱基 From</label><input type="number" id="pFrom" value="1" min="1"></div>
+            <div class="field"><label class="f">搜索结束碱基 To（0=全长）</label><input type="number" id="pTo" value="0" min="0"></div>
+          </div>
+          <fieldset class="grp">
+            <legend>PCR Product Length · 产物长度 (bp)</legend>
+            <div class="grid2">
+              <div class="field"><label class="f">最短 Min</label><input type="number" id="pMinProduct" value="80" min="20"></div>
+              <div class="field"><label class="f">最长 Max</label><input type="number" id="pMaxProduct" value="220" min="50"></div>
+            </div>
+            <div class="hint">启动默认 80 – 220 bp（可在 Preferences 修改；原版 Preferences / srchcrit.tbl 默认 100 – 500 bp）。搜索单条引物时忽略此项。</div>
+          </fieldset>
+        </div>
+      </div>
+
+      <div class="win" id="winParams" data-wtitle="搜索参数">
+        <div class="winbar"><span class="wico"></span><b>Search Parameters</b><span class="wbtns"><i data-wb="min" title="最小化">−</i><i data-wb="max" title="最大化 / 还原">□</i><i data-wb="close" class="x" title="关闭">×</i></span></div>
+        <div class="body">
+          <div class="hint" style="margin-bottom:5px">勾选框可启用/停用对应判据（空框 = 不作为搜索条件，与原版一致）。</div>
+          <div class="grid2">
+            <div class="field"><label class="f">引物长度 min (bp)</label><input type="number" id="pMinLen" value="18" min="8" max="70"></div>
+            <div class="field"><label class="f">引物长度 max (bp)</label><input type="number" id="pMaxLen" value="22" min="8" max="70"></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label class="f">Tm 最低 (℃)</label><input type="number" id="pMinTm" value="47" min="20" max="95"></div>
+            <div class="field"><label class="f">Tm 最高 (℃)</label><input type="number" id="pMaxTm" value="72" min="20" max="95"></div>
+          </div>
+          <div class="switch" style="border-bottom:0;box-shadow:none;padding-top:0"><span>Tm 范围作为搜索判据</span><button class="sw on" data-sw="useTm"></button></div>
+          <div class="grid2" style="margin-top:3px">
+            <div class="field"><label class="f">GC 最低 (%)</label><input type="number" id="pMinGC" value="40" min="0" max="100"></div>
+            <div class="field"><label class="f">GC 最高 (%)</label><input type="number" id="pMaxGC" value="70" min="0" max="100"></div>
+          </div>
+          <div class="switch" style="border-bottom:0;box-shadow:none;padding-top:0"><span>GC% 范围作为搜索判据</span><button class="sw on" data-sw="useGC"></button></div>
+          <div class="switch"><span>3' 端 GC Clamp（末位 G/C）</span><button class="sw on" data-sw="clamp"></button></div>
+          <div class="switch"><span>排除 ≥3 次二核苷酸重复（如 ATATAT）</span><button class="sw on" data-sw="dinuc"></button></div>
+          <div class="switch"><span>检查发夹 / 自身二聚体</span><button class="sw on" data-sw="struct"></button></div>
+          <div class="switch"><span>检查错配引发 False Priming</span><button class="sw on" data-sw="falseCheck"></button></div>
+          <div class="row" style="margin-top:5px"><label class="f" style="margin:0;flex:none">最大单碱基连续</label><input type="number" id="pMaxRun" value="4" min="2" max="12" style="width:70px"></div>
+        </div>
+        <details class="adv"><summary>Rating Parameters · 热力学与评分</summary><div class="body">
+          <div class="grid2">
+            <div class="field"><label class="f">单价离子 (mM)</label><input type="number" id="pNa" value="50" min="0" step="0.1"></div>
+            <div class="field"><label class="f">游离 Mg²⁺ (mM)</label><input type="number" id="pMg" value="1.5" min="0" step="0.1"></div>
+            <div class="field"><label class="f">核酸浓度 (pM)</label><input type="number" id="pConc" value="250" min="1"></div>
+            <div class="field"><label class="f">ΔG 计算温度 (℃)</label><input type="number" id="pTemp" value="25" min="4" max="60"></div>
+            <div class="field"><label class="f">最大结果对数</label><input type="number" id="pMaxPairs" value="100" min="10" max="1000"></div>
+            <div class="field"><label class="f">热力学参数集</label><select id="selNN">
+              <option value="breslauer">Breslauer 1986 · PP5 原版</option>
+              <option value="santalucia">SantaLucia 1998 · 现代</option></select></div>
+          </div>
+          <dl class="kv" style="margin-top:6px"><dt>Total [Na⁺] equivalent</dt><dd id="naEq">204.9 mM</dd><dt>最大 Tm 差 (℃)</dt><dd id="tmDiffOut">5.0</dd></dl>
+          <button class="btn sm block" id="btnPrefs" style="margin-top:6px">Preferences… 偏好设置</button>
+        </div></details>
+      </div>
+      <button class="btn primary block" id="btnSearch" style="min-height:38px;font-size:13px"><svg class="icon"><use href="#i-play"/></svg>开始搜索 Search</button>
+      <div class="footnote">默认与桌面版一致：Breslauer 最近邻 + Freier 盐校正 Tm；Wetmur 产物 Tm；Rychlik Ta Opt；PP5 原始 Rating 公式。自动模式以 25 bp 引物平均 Tm（Tave）为中心按严格度展开窗口。</div>
+    </section>
+
+    <!-- ============================================================ Results -->
+    <section class="page" id="page-result">
+      <div class="tabs" id="resTabs">
+        <button class="on" data-v="pair">Primer Pairs</button><button data-v="sense">Sense</button><button data-v="anti">Anti-sense</button>
+      </div>
+      <div class="win" id="resWin" data-wtitle="搜索结果">
+        <div class="winbar"><span class="wico"></span><b>Primer Premier - Results</b><span class="wbtns"><i data-wb="min" title="最小化">−</i><i data-wb="max" title="最大化 / 还原">□</i><i data-wb="close" class="x" title="关闭">×</i></span></div>
+        <div class="toolbar">
+          <span class="tlab">Primer:</span>
+          <button class="tbtn sa on" id="tbS" title="点击序列时选择 Sense 引物">S</button>
+          <button class="tbtn sa" id="tbA" title="点击序列时选择 Anti-sense 引物">A</button>
+          <span class="vsep"></span>
+          <button class="tbtn" id="tbSearch">Search</button>
+          <button class="tbtn on" id="tbResults">Results</button>
+          <button class="tbtn" id="tbEdit">Edit Primers</button>
+          <button class="tbtn" id="tbMulti">Multiplex</button>
+        </div>
+        <div class="navrow" id="primerNav">
+          <button class="btn sm" id="btnPrevPrimer" title="引物窗口左移 1 bp（←）">◀ −1 bp</button>
+          <div class="navpos"><b id="navPos">0 / 0</b><span id="navMeta">尚未载入序列</span></div>
+          <button class="btn sm" id="btnNextPrimer" title="引物窗口右移 1 bp（→）">+1 bp ▶</button>
+        </div>
+        <div class="navjump" id="navJumpRow">
+          <span>位置</span><input type="number" id="navPosJump" min="1" value="1" aria-label="引物起始位置"><span>bp</span>
+          <button class="btn tiny" id="navPosGo">Go</button>
+          <span class="navsep">│</span>
+          <span>长度</span><input type="number" id="navLen" min="8" max="70" value="20" aria-label="引物长度"><span>bp</span>
+          <span class="navsep">│</span>
+          <span>结果</span><input type="number" id="navJump" min="1" value="1" aria-label="跳转到第几条结果"><span>条</span>
+          <button class="btn tiny" id="navJumpGo">Go</button>
+          <span class="navhint">← → 逐碱基移动 · PgUp / PgDn 每次 10 bp · S / A 选择要移动的引物</span>
+        </div>
+        <div id="resPanel"></div>
+      </div>
+      <div id="resSummary" class="hint" style="margin:4px 2px"></div>
+      <div class="listbox" id="resList"></div>
+      <div class="empty" id="resEmpty"><svg class="icon"><use href="#i-result"/></svg><div>尚无搜索结果</div><div class="hint" style="margin-top:3px">在“搜索”页设置条件后点击开始搜索；也可在序列窗点击碱基直接选择引物</div></div>
+      <div class="row" id="resTools" style="display:none;margin-bottom:8px">
+        <button class="btn sm grow" id="btnExport">导出 CSV</button>
+        <button class="btn sm grow" id="btnExportTxt">导出报告</button>
+      </div>
+    </section>
+
+    <!-- ============================================================ Edit Primer -->
+    <section class="page" id="page-edit">
+      <div class="win" id="winEdit" data-wtitle="编辑引物">
+        <div class="winbar"><span class="wico"></span><b>Edit Primer</b><span class="wbtns"><i data-wb="min" title="最小化">−</i><i data-wb="max" title="最大化 / 还原">□</i><i data-wb="close" class="x" id="editClose" title="关闭">×</i></span></div>
+        <div class="toolbar">
+          <span class="tlab">Primer:</span>
+          <div class="seg grow" id="segEditStrand"><button class="on" data-v="sense">Sense</button><button data-v="anti">Anti-sense</button></div>
+        </div>
+        <div class="body">
+          <textarea id="editSeq" spellcheck="false" placeholder="输入 / 粘贴引物 5'→3'，或从结果页选中一条引物后点 Edit Primers"></textarea>
+          <div class="btn-row" style="margin-top:4px">
+            <button class="btn sm" id="ebCut">剪切</button><button class="btn sm" id="ebCopy">复制</button>
+            <button class="btn sm" id="ebPaste">粘贴</button><button class="btn sm" id="ebClear">清空</button>
+          </div>
+          <div class="btn-row" style="margin-top:4px">
+            <button class="btn sm" id="ebRev">反向 Reverse</button><button class="btn sm" id="ebComp">互补 Complement</button><button class="btn sm" id="ebRC">反向互补</button>
+          </div>
+          <div class="hint" id="editStatus" style="margin-top:5px">编辑后点 Analyze 重新分析；Prime 将引物移到下一个同等或更稳定的结合位点。</div>
+          <div class="btn-row" style="margin-top:5px">
+            <button class="btn sm primary" id="ebAnalyze">Analyze 分析</button>
+            <button class="btn sm" id="ebPrime">Prime 下一结合位点</button>
+            <button class="btn sm" id="ebOK">OK 应用到结果</button>
+          </div>
+        </div>
+      </div>
+      <div id="editOut"></div>
+    </section>
+
+    <!-- ============================================================ Multiplex / Nested -->
+    <section class="page" id="page-multi">
+      <div class="win" id="winMulti" data-wtitle="多重引物">
+        <div class="winbar"><span class="wico"></span><b>Multiplex / Nested Primers</b><span class="wbtns"><i data-wb="min" title="最小化">−</i><i data-wb="max" title="最大化 / 还原">□</i><i data-wb="close" class="x" id="multiClose" title="关闭">×</i></span></div>
+        <div class="toolbar">
+          <div class="seg grow" id="segMultiTab"><button class="on" data-v="pool">候选引物池</button><button data-v="sel">已选引物 (<span id="multiCount">0</span>)</button></div>
+        </div>
+        <div class="body">
+          <div class="btn-row" style="margin-bottom:5px">
+            <button class="btn sm" id="mbAdd">手动添加引物</button>
+            <button class="btn sm" id="mbFromPair">导入当前引物对</button>
+            <button class="btn sm" id="mbClear">清空选择</button>
+          </div>
+          <div id="multiPool"></div>
+          <div id="multiSel" style="display:none"></div>
+          <div id="multiOut"></div>
+          <div class="btn-row" style="margin-top:6px">
+            <button class="btn sm" id="mbToDB">存入 Primer Database</button>
+            <button class="btn sm" id="mbReport">导出多重报告</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ Tools -->
+    <section class="page" id="page-tool">
+      <div class="card"><h3>Function / Report · 功能与报告</h3>
+        <div class="listitem" data-panel="enzyme"><div><b>Restriction Enzyme Analysis</b><div class="sub">酶切分析 · enzyme.tbl <span id="enzCount">0</span> 种酶 · Table / Sequence / Map / Non-cutters</div></div><span class="arrow">›</span></div>
+        <div class="panel" id="panel-enzyme">
+          <div class="row wrap" style="margin-bottom:4px">
+            <button class="btn sm" id="btnEnzSet">选择酶集…</button>
+            <button class="btn sm" id="btnEnzFilter">筛选…</button>
+          </div>
+          <div class="hint" id="enzSetInfo" style="margin-bottom:4px"></div>
+          <div class="seg" id="segEnzMode" style="margin-bottom:4px">
+            <button class="on" data-v="table">Table</button><button data-v="seq">Sequence</button><button data-v="map">Map</button><button data-v="none">Non-cutters</button>
+          </div>
+          <div class="row" style="margin-bottom:4px">
+            <label class="f" style="margin:0;white-space:nowrap">只显示切点 ≤</label>
+            <input type="number" id="enzMaxCuts" value="50" min="1" style="width:64px">
+            <input type="text" class="grow" id="enzFilter" placeholder="按酶名 / 位点过滤">
+            <button class="btn sm" id="btnEnz">分析</button>
+          </div>
+          <div id="enzOut" class="hint">点击“分析”在当前序列上查找酶切位点。</div>
+        </div>
+
+        <div class="listitem" data-panel="motif"><div><b>Motif Analysis</b><div class="sub">基序分析 · motif.tbl <span id="motifCount">0</span> 个基序 · Table / Sequence / Map / Absent</div></div><span class="arrow">›</span></div>
+        <div class="panel" id="panel-motif">
+          <div class="seg" id="segMotifMode" style="margin-bottom:4px">
+            <button class="on" data-v="table">Table</button><button data-v="seq">Sequence</button><button data-v="map">Map</button><button data-v="absent">Absent</button>
+          </div>
+          <div class="row" style="margin-bottom:4px">
+            <label class="f" style="margin:0;white-space:nowrap">只显示位点 ≤</label>
+            <input type="number" id="motifMax" value="20" min="1" style="width:64px">
+            <input type="text" class="grow" id="motifFilter" placeholder="按基序名过滤">
+            <button class="btn sm" id="btnMotif">分析</button>
+          </div>
+          <div id="motifOut" class="hint"></div>
+        </div>
+
+        <div class="listitem" data-panel="db"><div><b>Primer Database</b><div class="sub">引物数据库：按项目保存引物集合，可编辑、分析、导入结果、直接订购</div></div><span class="arrow">›</span></div>
+        <div class="panel" id="panel-db">
+          <div class="row" style="margin-bottom:4px">
+            <select id="dbSet" class="grow"></select>
+            <button class="btn sm" id="dbNewSet">新建</button>
+            <button class="btn sm" id="dbDelSet">删除</button>
+          </div>
+          <div class="btn-row" style="margin-bottom:4px">
+            <button class="btn sm" id="dbAdd">添加</button>
+            <button class="btn sm" id="dbEdit">编辑</button>
+            <button class="btn sm" id="dbDel">删除</button>
+            <button class="btn sm" id="dbImport">导入当前</button>
+            <button class="btn sm" id="dbAnalyze">分析</button>
+            <button class="btn sm" id="dbOrder">订购</button>
+          </div>
+          <div id="dbOut"></div>
+        </div>
+
+        <div class="listitem" data-panel="order"><div><b>Synthesis Order Form</b><div class="sub">合成订购单：自动填入数据库引物，生成/导出/打印订单</div></div><span class="arrow">›</span></div>
+        <div class="panel" id="panel-order">
+          <div class="grid2">
+            <div class="field"><label class="f">订购人 / 实验室</label><input type="text" id="ordName" placeholder="姓名 / Lab"></div>
+            <div class="field"><label class="f">电话</label><input type="text" id="ordPhone" placeholder="Phone"></div>
+          </div>
+          <div class="field"><label class="f">单位 / 地址</label><input type="text" id="ordAddr" placeholder="Institute / Address"></div>
+          <div class="field"><label class="f">邮箱</label><input type="text" id="ordMail" placeholder="E-mail"></div>
+          <div class="grid2">
+            <div class="field"><label class="f">合成量 Scale</label><select id="ordScale"><option>2 OD</option><option>5 OD</option><option>10 OD</option><option>50 nmol</option></select></div>
+            <div class="field"><label class="f">纯化 Purification</label><select id="ordPur"><option>Desalt</option><option>HPLC</option><option>PAGE</option></select></div>
+          </div>
+          <div class="field"><label class="f">备注 Remarks</label><input type="text" id="ordRemark" placeholder="Remarks"></div>
+          <div class="sec-h">选择要订购的引物（来自数据库）</div>
+          <div id="ordList" class="tblwrap"></div>
+          <div class="btn-row" style="margin-top:5px">
+            <button class="btn sm primary" id="ordGen">生成订单</button>
+            <button class="btn sm" id="ordExport">导出 .txt</button>
+            <button class="btn sm" id="ordPrint">打印</button>
+          </div>
+          <div id="orderOut"></div>
+        </div>
+
+        <div class="listitem" data-panel="report"><div><b>Reports &amp; Graphs</b><div class="sub">Tm / GC% / 内部稳定性曲线 · Optical Activity · Hybridization Time</div></div><span class="arrow">›</span></div>
+        <div class="panel" id="panel-report">
+          <div class="sec-h">序列曲线 Melting Temp / GC % / Internal Stability</div>
+          <div class="seg" id="segGraph">
+            <button class="on" data-v="tm">Tm</button><button data-v="gc">GC%</button><button data-v="stab">Internal Stability</button>
+          </div>
+          <div class="row" style="margin-top:4px">
+            <label class="f" style="margin:0;white-space:nowrap">窗口长度 (bp)</label>
+            <input type="number" id="graphLen" value="25" min="5" max="60" style="width:64px">
+            <button class="btn sm grow" id="btnGraph">绘制曲线</button>
+          </div>
+          <div id="graphOut"></div>
+          <div class="sec-h">Optical Activity · 光吸收活性（当前引物）</div>
+          <button class="btn sm" id="btnOptical">计算当前引物</button>
+          <div id="opticalOut" class="hint"></div>
+          <div class="sec-h">Hybridization Time · 杂交时间（Wetmur–Davidson）</div>
+          <div class="grid2">
+            <div class="field"><label class="f">引物长度 (nt)</label><input type="number" id="hybLen" value="20" min="5"></div>
+            <div class="field"><label class="f">浓度 (µg/mL)</label><input type="number" id="hybConc" value="100" min="0.01" step="0.1"></div>
+          </div>
+          <button class="btn sm" id="btnHyb">计算</button>
+          <div id="hybOut" class="hint"></div>
+        </div>
+
+        <div class="listitem" data-panel="codes"><div><b>附录 · 简并碱基 / 氨基酸符号 / 软件限制</b><div class="sub">Appendix B / C / D</div></div><span class="arrow">›</span></div>
+        <div class="panel" id="panel-codes"><div id="codesOut"></div></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ About -->
+    <section class="page" id="page-about">
+      <div class="card" id="cardUpdate"><h3>软件更新<span class="tag" id="updTag">v1.0.0</span></h3><div class="body" id="updBody"></div></div>
+      <div class="card"><h3>关于本应用</h3><div class="body">
+        <p style="margin:0 0 6px">本项目基于解包得到的 <b>Primer Premier 5.00</b>（Premier Biosoft，2000 年代初的 Windows 桌面引物设计软件）复刻为移动端 Web 应用。菜单结构、窗口、功能模块、默认参数与热力学公式均取自包内 <code>Primer5.hlp</code> 与 <code>data/*.tbl</code>；界面保留 PP5 的窗口 / 菜单 / 属性页骨架，现代化重绘并自适应手机、平板与桌面；支持应用内检查更新与一键升级。</p>
+        <dl class="kv">
+          <dt>原始程序</dt><dd>Primer Premier 5.exe (1.7 MB)</dd>
+          <dt>帮助文档</dt><dd>Primer5.hlp</dd>
+          <dt>酶切数据</dt><dd>enzyme.tbl · <span id="aboutEnz">0</span> 种酶</dd>
+          <dt>基序数据</dt><dd>motif.tbl · <span id="aboutMotif">0</span> 个基序</dd>
+          <dt>示例序列</dt><dd>DemoTNF.aln · 1600 bp</dd>
+          <dt>当前模板</dt><dd id="aboutSeq">未载入</dd>
+        </dl>
+      </div></div>
+      <div class="card"><h3>启动默认参数（Preferences）</h3><div class="body"><dl class="kv">
+        <dt>PCR Product Size</dt><dd>80 – 220 bp</dd>
+        <dt>Primer Length</dt><dd>18 – 22 bp</dd>
+        <dt>GC%</dt><dd>40 – 70 %</dd>
+        <dt>Tm</dt><dd>47 – 72 ℃</dd>
+        <dt>Maximum Number of Pairs</dt><dd>100</dd>
+        <dt>Nucleic Acid Concentration</dt><dd>250 pM</dd>
+        <dt>Monovalent Ion</dt><dd>50.0 mM</dd>
+        <dt>Free [Mg²⁺]</dt><dd>1.5 mM</dd>
+        <dt>Total [Na⁺] equivalent</dt><dd>204.9 mM</dd>
+        <dt>Temperature for ΔG</dt><dd>25 ℃</dd>
+        <dt>热力学参数集</dt><dd>Breslauer 1986（原版）</dd>
+      </dl>
+      <div class="hint">点「恢复启动默认值」可随时回到以上设定；点「载入 PP5 原版搜索条件」则载入解包得到的原版值：产物 100 – 500 bp、长度 18 – 25 bp、GC 30 – 70 %（srchcrit.tbl / Preferences），用于与 PC 端对照。</div>
+      </div></div>
+      <div class="card" id="sec-formula"><h3>附录 A · 公式与算法</h3><div class="body">
+        <h4 style="font-size:11.5px;margin:0 0 4px">Tm（Freier / Breslauer 最近邻 · 与原版 exe 逐项核对）</h4>
+        <div class="formula">Tm = ΔH×1000 / (ΔS − 15.1 + R·ln(C/4))
+       + 16.6·log₁₀([K⁺]/(1+0.7[K⁺])) − 273.15
+[K⁺] = [Na⁺] + 4·√([Mg²⁺]×1000)  (mM → 204.9 mM)
+−15.1 cal/(K·mol) = 螺旋起始熵（只进 Tm 分母；ΔG 不含该项）</div>
+        <h4 style="font-size:11.5px;margin:9px 0 4px">产物 Tm（Wetmur）与 Ta Opt（Rychlik）</h4>
+        <div class="formula">Tm(product) = 81.5 + 16.6·log₁₀([K⁺]/(1+0.7[K⁺]))
+              + 0.41·(%GC) − ⌊500 / length⌋   (原版按整数除法取整)
+Ta Opt = 0.3·Tm(primer, 较低者) + 0.7·Tm(product) − 25</div>
+        <h4 style="font-size:11.5px;margin:9px 0 4px">Rating（原版 PREF.TBL 权重）</h4>
+        <div class="formula">ΔG = ΔH − T·ΔS   (3' 端结构额外 −1 kcal/mol)
+Rating(single) = 100 − (1.7·|ΔG Dimer| + 1.4·|ΔG Hairpin| + 1.5·|ΔG False Priming|)
+Rating(pair)   = avg(sense, anti) − 1.7·|ΔTm| − 1.3·|ΔG Cross Dimer|
+ΔG(False Priming) = 该引物在模板双链上最稳定脱靶位点的 ΔG（自身目标位点除外；其它位置的完全同源拷贝同样计入，dG = 引物 ΔG − 1）
+Most Stable Site 面板 = 两条引物在正义链方向（引物序列本身出现在正义链）的最稳定位点，显示 ΔG (3' Site) 与可延伸出的 Product</div>
+        <div class="hint" style="margin-top:6px">发夹 / 二聚体 / 错配判定沿用原软件约定：<b>至少 3 个连续互补碱基</b>；搜索从最短引物长度开始逐个加碱基，直到 Tm 与 GC% 落入设定区间。自动搜索按原版说明，以 25 bp 引物的平均 Tm（Tave）为中心，按严格度展开 Tm/GC 窗口。限制（Appendix D）：显示切点/位点上限 50；单次搜索最大引物对数 100（可调）。</div>
+      </div></div>
+      <div class="card" id="sec-ncbi"><h3>附录 E · NCBI Primer-BLAST 验证</h3><div class="body">
+        <div class="hint" style="margin-bottom:5px">在结果页选择引物对后点 “NCBI 验证”（或 功能 → NCBI Primer-BLAST 验证），即跳转到 NCBI Primer-BLAST 的 “Primers for target on one template” 页面，并自动填入：</div>
+        <div class="formula">PCR Template  = >{序列名} + 当前模板序列（FASTA）
+Use my own forward primer  = Sense 引物 5'→3'（PRIMER_LEFT_INPUT）
+Use my own reverse primer  = Anti-sense 引物 5'→3'（PRIMER_RIGHT_INPUT）
+PCR product size  = 80 – 200 bp（默认，可在偏好设置修改）
+Organism  = Palaemon carinicauda (taxid:392227)（默认）</div>
+        <div class="hint">使用 NCBI 官方 “Save search parameters” 书签参数（index.cgi?LINK_LOC=bookmark&amp;INPUT_SEQUENCE=…&amp;PRIMER_LEFT_INPUT=…&amp;PRIMER_PRODUCT_MIN=80&amp;PRIMER_PRODUCT_MAX=200&amp;ORGANISM=…），由 NCBI 服务端把值写入表单，打开后直接按 Get Primers 即可验证。需联网；超长模板生成的链接可能受浏览器地址栏长度限制，此时可在弹窗中复制链接打开。</div>
+      </div></div>
+      <div class="card"><h3>免责声明</h3><div class="body">
+        <div class="notice">本应用仅用于学习、交流与原理演示，为对原软件设计思想的移动端再实现，与 Premier Biosoft 无任何关联。原压缩包内资源著作权归著作方所有；如需正式使用请购买正版。引物设计结果仅供科研参考，实验前请自行复核。</div>
+      </div></div>
+      <div class="footnote">Primer Premier 5 · Mobile Edition <span id="footVer">v1.0.0</span><br>纯前端离线运行 · 数据保存在本机浏览器</div>
+    </section>
+  </main>
+
+  <div class="windock" id="winDock" aria-label="已关闭的窗口"></div>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="on" data-p="seq"><svg class="icon"><use href="#i-seq"/></svg>序列</button>
+    <button data-p="search"><svg class="icon"><use href="#i-search"/></svg>搜索</button>
+    <button data-p="result"><svg class="icon"><use href="#i-result"/></svg>结果</button>
+    <button data-p="tool"><svg class="icon"><use href="#i-tool"/></svg>功能</button>
+    <button data-p="about"><svg class="icon"><use href="#i-info"/></svg>关于<i class="tabdot" id="tabDot" hidden></i></button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="overlay" id="overlay"><div class="progress">
+  <b>Searching...</b>
+  <div class="pbody">
+    <div id="progText" style="font-size:11.5px">正在计算所有可能引物的热力学参数</div>
+    <div class="pbar"><i id="progBar"></i></div>
+    <small id="progPct">0%</small>
+    <button class="btn sm block" id="btnAbort" style="margin-top:9px">中止搜索</button>
+  </div>
+</div></div>
+<div class="overlay" id="dlgOverlay"><div class="dlg">
+  <div class="dlgbar"><span class="wico"></span><b id="dlgTitle">Dialog</b><i id="dlgX">×</i></div>
+  <div class="dlgbody" id="dlgBody"></div>
+  <div class="dlgfoot" id="dlgFoot"></div>
+</div></div>
+
+<input type="file" id="updFile" accept=".html,.htm,text/html" style="display:none">
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+<script src="primers.js"></script>
+<script src="tools.js"></script>
+</body>
+</html>

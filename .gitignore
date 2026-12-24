@@ -1,0 +1,22 @@
+# 浏览器测试用临时配置目录
+_edgeprofile*/
+**/_edgeprofile*/
+
+# 解包得到的原软件文件，严禁提交
+primer5_unpacked/
+*.zip
+*.exe
+*.dll
+*.hlp
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+
+# 本地临时文件
+*.tmp
